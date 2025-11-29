@@ -17,7 +17,6 @@ import com.bumptech.glide.Glide
 
 class OffreActivity : AppCompatActivity() , Observateur {
     lateinit var liste : ListView
-    var listeOffre :ListeOffre? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,7 +47,7 @@ class OffreActivity : AppCompatActivity() , Observateur {
         }
     }
 
-    inner class monAdapter(context :Context, data : List<Map<String, Any>>, resource: Int, from :Array<String>, to : IntArray): SimpleAdapter(context, data, resource, from, to) {
+    inner class monAdapter(context :Context, data : ArrayList<HashMap<String, Any>>, resource: Int, from :Array<String>, to : IntArray): SimpleAdapter(context, data, resource, from, to) {
         override fun setViewImage(v: ImageView, value: String) {
             Glide.with(this@OffreActivity).load(value).into(v)
 
@@ -56,6 +55,7 @@ class OffreActivity : AppCompatActivity() , Observateur {
     }
     override fun onStart() {
         super.onStart()
+        Modele.addObs(this)
         Modele.initialiser(this)
     }
 
@@ -92,9 +92,9 @@ class OffreActivity : AppCompatActivity() , Observateur {
     }
 
     override fun changement(nouvelleValeur: ListeOffre) {
-        listeOffre = nouvelleValeur
+        var v = Modele.listeOffreAdapter
         val adapter = monAdapter(this,
-            listeOffre,
+            v,
             R.layout.composante_offre,
             arrayOf("accompli","date", "nbZombies", "description","recompense", "longitude", "lattitude"),
             intArrayOf(R.id.offre_accompli,R.id.offre_date, R.id.nombre_zombies ,R.id.offre_description,R.id.offre_recompense, R.id.offre_longitude, R.id.offre_latitude))

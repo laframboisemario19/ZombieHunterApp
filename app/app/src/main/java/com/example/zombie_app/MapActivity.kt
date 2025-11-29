@@ -66,6 +66,7 @@ class MapActivity : AppCompatActivity() {
                     Modele.markerTemp = position
                     aideEnable = false
                     val i = Intent(this@MapActivity, CreeOffreActivity::class.java)
+                    startActivity(i)
 
                     // val marker = addMarker(position)
                     // map.overlays.add(marker)

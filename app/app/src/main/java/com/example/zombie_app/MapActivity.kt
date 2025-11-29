@@ -1,17 +1,15 @@
 package com.example.zombie_app
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import java.io.File
 import org.osmdroid.views.overlay.Marker
+
+lateinit var map : MapView
 
 class MapActivity : AppCompatActivity() {
 
@@ -28,24 +26,37 @@ class MapActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_map)
 
-        val map = findViewById<MapView>(R.id.map)
+        map = findViewById<MapView>(R.id.map)
         map.setTileSource(TileSourceFactory.MAPNIK)
 
         val controller = map.controller
         controller.setZoom(15.0)
         controller.setCenter(GeoPoint(45.5017, -73.5673)) // Montréal
 
-        val marker = Marker(map)
-
-        marker.position = GeoPoint(45.5013, -73.5669)
-        // marker.icon = ContextCompat.getDrawable(this, R.drawable.ic_launcher_foreground)
-        map.overlays.add(marker)
-        map.invalidate()
 
     }
 
+    fun addMarker(position : MarkerPosition) {
+        var marker = Marker(map)
 
+        marker.position = GeoPoint(position.lattitude, position.longitude)
 
+        // marker.icon = ContextCompat.getDrawable(this, R.drawable.ic_launcher_foreground)
+        map.overlays.add(marker)
+        map.invalidate()
+    }
+
+    fun addAllMarkers(allPoints : ArrayList<MarkerPosition>) {
+
+        for ( i in 0..allPoints.size - 1){
+            var marker = Marker(map)
+            marker.position = GeoPoint(allPoints.get(i).lattitude, allPoints.get(i).longitude)
+            // marker.icon = ContextCompat.getDrawable(this, R.drawable.ic_launcher_foreground)
+            map.overlays.add(marker)
+            map.invalidate()
+        }
+
+    }
 
 
 }

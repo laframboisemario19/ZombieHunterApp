@@ -10,7 +10,7 @@ import androidx.core.view.WindowInsetsCompat
 
 class OffreActivity : AppCompatActivity() {
     lateinit var liste : ListView
-    var listeOffres = ArrayList<Offre>()
+    var listeOffres = ArrayList<HashMap<String, Any>>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -26,14 +26,36 @@ class OffreActivity : AppCompatActivity() {
         val adapter = SimpleAdapter(this,
             listeOffres,
             R.layout.composante_offre,
-            arrayOf("id","date","description","recompense"),
-            intArrayOf(R.id.offre_accompli,R.id.offre_date,R.id.offre_description,R.id.offre_recompense))
+            arrayOf("accompli","date", "nbZombies", "description","recompense", "longitude", "lattitude"),
+            intArrayOf(R.id.offre_accompli,R.id.offre_date, R.id.nombre_zombies ,R.id.offre_description,R.id.offre_recompense, R.id.offre_longitude, R.id.offre_latitude))
         liste.adapter = adapter
     }
 
-    fun remplirListe() : ArrayList<Offre> {
-        var temp = ArrayList<Offre>()
+    fun remplirListe() : ArrayList<HashMap<String, Any>> {
 
-        return temp
+        var listeDonnees = ArrayList<HashMap<String, Any>>()
+        var hm = HashMap<String,Any>()
+        var position = MarkerPosition(45.5017, -73.5673)
+        hm.put("accompli", false)
+        hm.put("date", "02/04/2097")
+        hm.put("nbZombies", 3)
+        hm.put("description", "Plein de zombies !!!")
+        hm.put("recompense", "Bouteille de lait")
+        hm.put("longitude", position.longitude)
+        hm.put("lattitude", position.lattitude)
+        listeDonnees.add(hm)
+
+        hm = HashMap<String,Any>()
+        position = MarkerPosition(45.5027, -73.5663)
+        hm.put("accompli", false)
+        hm.put("date", "03/04/2097")
+        hm.put("nbZombies", 1)
+        hm.put("description", "Un très méchant zombie...")
+        hm.put("recompense", "Une chèvre")
+        hm.put("longitude", position.longitude)
+        hm.put("lattitude", position.lattitude)
+        listeDonnees.add(hm)
+
+        return listeDonnees
     }
 }

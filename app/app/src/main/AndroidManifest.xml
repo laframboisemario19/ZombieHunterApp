@@ -19,6 +19,9 @@
         android:theme="@style/Theme.Zombieapp"
         tools:targetApi="31">
         <activity
+            android:name=".CreeOffreActivity"
+            android:exported="false" />
+        <activity
             android:name=".MapActivity"
             android:exported="false" />
         <activity

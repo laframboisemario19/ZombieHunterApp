@@ -2,6 +2,9 @@ package com.example.zombie_app
 
 import android.graphics.Canvas
 import android.os.Bundle
+import android.view.MotionEvent
+import android.view.View
+import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
@@ -14,12 +17,16 @@ import org.osmdroid.views.MapView
 import java.io.File
 import org.osmdroid.views.overlay.Marker
 import com.example.zombie_app.OffreDialog
+import org.osmdroid.events.MapListener
+import org.osmdroid.views.overlay.simplefastpoint.SimpleFastPointOverlay
 
 class MapActivity : AppCompatActivity() {
 
     lateinit var map : MapView
+    lateinit var button : Button
     var markerList = ArrayList<Marker>()
     var ec = Ecouteur()
+    var aideEnable = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +43,7 @@ class MapActivity : AppCompatActivity() {
 
         map = findViewById<MapView>(R.id.map)
         map.setTileSource(TileSourceFactory.MAPNIK)
+        button = findViewById(R.id.aiderButton)
 
 
         val controller = map.controller
@@ -45,9 +53,32 @@ class MapActivity : AppCompatActivity() {
         val posTest = MarkerPosition(45.5017, -73.5673)
         addMarker(posTest)
 
+        map.overlays.add(object : org.osmdroid.views.overlay.Overlay() {
+            override fun onSingleTapConfirmed(e: android.view.MotionEvent, mapView: org.osmdroid.views.MapView): Boolean {
+
+                if ( aideEnable){
+                    val proj = mapView.projection
+                    val geoPoint = proj.fromPixels(e.x.toInt(), e.y.toInt())
+                    val position = MarkerPosition(geoPoint.latitude, geoPoint.longitude)
+
+                    val marker = addMarker(position)
+
+                    map.overlays.add(marker)
+
+                    aideEnable = false
+                }
+
+                return true
+            }
+        })
+
+        button.setOnClickListener{
+            aideEnable = true
+        }
+
     }
 
-    fun addMarker(position : MarkerPosition) {
+    fun addMarker(position : MarkerPosition) : Marker{
         var marker = Marker(map)
 
         val imgOriginal = ContextCompat.getDrawable(this, R.drawable.demandes_img)!!
@@ -65,6 +96,9 @@ class MapActivity : AppCompatActivity() {
 
         markerList.add(marker)
         marker.setOnMarkerClickListener(ec)
+
+        return marker
+
     }
 
     fun addAllMarkers(allPoints : ArrayList<MarkerPosition>) {
@@ -100,6 +134,7 @@ class MapActivity : AppCompatActivity() {
 
             return true
         }
+
 
 
     }

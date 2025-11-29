@@ -13,6 +13,7 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import java.io.File
 import org.osmdroid.views.overlay.Marker
+import com.example.zombie_app.OffreDialog
 
 class MapActivity : AppCompatActivity() {
 
@@ -49,7 +50,7 @@ class MapActivity : AppCompatActivity() {
     fun addMarker(position : MarkerPosition) {
         var marker = Marker(map)
 
-        val imgOriginal = ContextCompat.getDrawable(this, R.drawable.hunter_icon)!!
+        val imgOriginal = ContextCompat.getDrawable(this, R.drawable.demandes_img)!!
         val bitmap = createBitmap(imgOriginal.intrinsicWidth, imgOriginal.intrinsicHeight)
         val canvas = Canvas(bitmap)
         imgOriginal.setBounds(0, 0, canvas.width, canvas.height)
@@ -93,6 +94,8 @@ class MapActivity : AppCompatActivity() {
         override fun onMarkerClick(marker: Marker?, mapView: MapView?): Boolean {
             marker?.infoWindow = null
 
+            val dialog = OffreDialog(this@MapActivity)
+            dialog.show()
 
 
             return true

@@ -11,6 +11,7 @@ object Modele : Sujet {
     lateinit var listeOffreAdapter : ArrayList<HashMap<String,Any>>
     var obs : Observateur? = null
     var queue : RequestQueue? = null
+    var markerTemp = MarkerPosition(0.0, 0.0)
 
 
     fun initialiser(contexte : Context) {

@@ -25,10 +25,14 @@ class MainActivity : AppCompatActivity() {
         chasse = findViewById(R.id.chasse)
 
         aide.setOnClickListener{
-            val i : Intent?=null
+            val i = Intent(this@MainActivity, MapActivity::class.java)
+            i.putExtra("situation", "aide")
+            startActivity(i)
         }
         chasse.setOnClickListener{
-            val i : Intent?=null
+            val i = Intent(this@MainActivity, MapActivity::class.java)
+            i.putExtra("situation", "chasse")
+            startActivity(i)
         }
     }
 }

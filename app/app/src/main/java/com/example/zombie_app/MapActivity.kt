@@ -14,9 +14,11 @@ import org.osmdroid.views.MapView
 import java.io.File
 import org.osmdroid.views.overlay.Marker
 
-lateinit var map : MapView
-
 class MapActivity : AppCompatActivity() {
+
+    lateinit var map : MapView
+    var markerList = ArrayList<Marker>()
+    var ec = Ecouteur()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +35,7 @@ class MapActivity : AppCompatActivity() {
 
         map = findViewById<MapView>(R.id.map)
         map.setTileSource(TileSourceFactory.MAPNIK)
+
 
         val controller = map.controller
         controller.setZoom(15.0)
@@ -58,6 +61,9 @@ class MapActivity : AppCompatActivity() {
         marker.icon = resizedDrawable
         map.overlays.add(marker)
         map.invalidate()
+
+        markerList.add(marker)
+        marker.setOnMarkerClickListener(ec)
     }
 
     fun addAllMarkers(allPoints : ArrayList<MarkerPosition>) {
@@ -76,7 +82,22 @@ class MapActivity : AppCompatActivity() {
             marker.position = GeoPoint(allPoints.get(i).lattitude, allPoints.get(i).longitude)
             map.overlays.add(marker)
             map.invalidate()
+
+            markerList.add(marker)
+            marker.setOnMarkerClickListener(ec)
         }
+
+    }
+
+    inner class Ecouteur : Marker.OnMarkerClickListener{
+        override fun onMarkerClick(marker: Marker?, mapView: MapView?): Boolean {
+            marker?.infoWindow = null
+
+
+
+            return true
+        }
+
 
     }
 

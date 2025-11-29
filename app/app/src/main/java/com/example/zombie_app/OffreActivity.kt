@@ -1,16 +1,24 @@
 package com.example.zombie_app
 
+import android.content.Context
 import android.os.Bundle
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.SimpleAdapter
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.bumptech.glide.Glide
 
-class OffreActivity : AppCompatActivity() {
+class OffreActivity : AppCompatActivity() , Observateur {
     lateinit var liste : ListView
-    var listeOffres = ArrayList<HashMap<String, Any>>()
+    var listeOffre :ListeOffre? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -20,19 +28,43 @@ class OffreActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
         liste = findViewById(R.id.liste_offres)
-        listeOffres = remplirListe()
-        //création du adapter pour insérer les valeurs d'une offre dans la composante_offre
-        val adapter = SimpleAdapter(this,
-            listeOffres,
-            R.layout.composante_offre,
-            arrayOf("accompli","date", "nbZombies", "description","recompense", "longitude", "lattitude"),
-            intArrayOf(R.id.offre_accompli,R.id.offre_date, R.id.nombre_zombies ,R.id.offre_description,R.id.offre_recompense, R.id.offre_longitude, R.id.offre_latitude))
-        liste.adapter = adapter
+        liste.setOnItemClickListener{ _,view,_,_ ->
+            val offreChoisie = view as LinearLayout
+            val recomp = offreChoisie.findViewById<TextView>(R.id.offre_recompense).text
+            val builder = AlertDialog.Builder(this)
+            builder.setTitle("Confirmez que la tâche est accomplie")
+            builder.setMessage("Veuillez prendre une photo, une fois confirmé, vous allez recevoir la recompense suivant: ${recomp.toString()}")
+
+            builder.setPositiveButton("Terminé") { dialog, which ->
+
+                Toast.makeText(this, "Cette offre est terminée", Toast.LENGTH_SHORT).show()
+            }
+            builder.setNegativeButton("Annuler") { dialog, which ->
+            }
+            val dialog = builder.create()
+            dialog.show()
+        }
     }
 
-    fun remplirListe() : ArrayList<HashMap<String, Any>> {
+    inner class monAdapter(context :Context, data : List<Map<String, Any>>, resource: Int, from :Array<String>, to : IntArray): SimpleAdapter(context, data, resource, from, to) {
+        override fun setViewImage(v: ImageView, value: String) {
+            Glide.with(this@OffreActivity).load(value).into(v)
 
+        }
+    }
+    override fun onStart() {
+        super.onStart()
+        Modele.initialiser(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+    }
+
+    // On doit modifier pour accepter le klaxon
+    fun remplirListe() : ArrayList<HashMap<String, Any>> {
         var listeDonnees = ArrayList<HashMap<String, Any>>()
         var hm = HashMap<String,Any>()
         var position = MarkerPosition(45.5017, -73.5673)
@@ -57,5 +89,15 @@ class OffreActivity : AppCompatActivity() {
         listeDonnees.add(hm)
 
         return listeDonnees
+    }
+
+    override fun changement(nouvelleValeur: ListeOffre) {
+        listeOffre = nouvelleValeur
+        val adapter = monAdapter(this,
+            listeOffre,
+            R.layout.composante_offre,
+            arrayOf("accompli","date", "nbZombies", "description","recompense", "longitude", "lattitude"),
+            intArrayOf(R.id.offre_accompli,R.id.offre_date, R.id.nombre_zombies ,R.id.offre_description,R.id.offre_recompense, R.id.offre_longitude, R.id.offre_latitude))
+        liste.adapter = adapter
     }
 }

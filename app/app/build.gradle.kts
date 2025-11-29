@@ -37,6 +37,7 @@ android {
 
 dependencies {
 
+    implementation (libs.osmdroid.android.v6117)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

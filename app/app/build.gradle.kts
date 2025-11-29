@@ -36,6 +36,7 @@ android {
 }
 
 dependencies {
+    implementation ("com.github.bumptech.glide:glide:5.0.5")
 
     implementation(libs.volley)
     implementation (libs.osmdroid.android.v6117)

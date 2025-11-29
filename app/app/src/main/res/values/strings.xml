@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">zombie-app</string>
+    <string name="titre_offre">Offres</string>
 </resources>

@@ -2,4 +2,35 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Background / surfaces -->
+    <color name="color_background">#121212</color>
+    <color name="color_surface">#1E1E1E</color> <!-- surface slightly lighter if needed -->
+    <color name="color_surface_variant">#242424</color>
+
+    <!-- Primary / interactive (boutons) -->
+    <color name="color_primary">#BE5277</color>        <!-- bouton normal -->
+    <color name="color_primary_pressed">#9E345F</color> <!-- bouton pressé -->
+    <color name="color_primary_disabled">#4A4A4A</color> <!-- bouton disabled / gris -->
+
+    <!-- On-colors (texte sur surfaces / boutons) -->
+    <color name="color_on_primary">#FFFFFF</color>     <!-- texte sur bouton -->
+    <color name="color_on_surface">#E73A30</color>    <!-- texte principal rouge (on dark background) -->
+    <color name="color_on_background">#E73A30</color> <!-- texte principal -->
+
+    <!-- Additional UI colors -->
+    <color name="color_secondary">#CF6679</color>
+    <color name="color_secondary_container">#3A2026</color>
+
+    <!-- Error / success (optional) -->
+    <color name="color_error">#CF6679</color>
+    <color name="color_on_error">#FFFFFF</color>
+
+    <!-- Neutral text and icons -->
+    <color name="color_text_primary">#E73A30</color>    <!-- même que on_background -->
+    <color name="color_text_secondary">#B0B0B0</color>  <!-- gris clair pour texte secondaire -->
+    <color name="color_disabled">#6F6F6F</color>
+
+    <!-- Accent (si besoin) -->
+    <color name="color_accent">#FF7A7A</color>
 </resources>

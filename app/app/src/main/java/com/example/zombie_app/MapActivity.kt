@@ -1,7 +1,12 @@
 package com.example.zombie_app
 
+import android.graphics.Canvas
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.graphics.scale
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -33,15 +38,24 @@ class MapActivity : AppCompatActivity() {
         controller.setZoom(15.0)
         controller.setCenter(GeoPoint(45.5017, -73.5673)) // Montréal
 
+        val posTest = MarkerPosition(45.5017, -73.5673)
+        addMarker(posTest)
 
     }
 
     fun addMarker(position : MarkerPosition) {
         var marker = Marker(map)
 
-        marker.position = GeoPoint(position.lattitude, position.longitude)
+        val imgOriginal = ContextCompat.getDrawable(this, R.drawable.hunter_icon)!!
+        val bitmap = createBitmap(imgOriginal.intrinsicWidth, imgOriginal.intrinsicHeight)
+        val canvas = Canvas(bitmap)
+        imgOriginal.setBounds(0, 0, canvas.width, canvas.height)
+        imgOriginal.draw(canvas)
+        val resizedBitmap = bitmap.scale(200, 200)
+        val resizedDrawable = resizedBitmap.toDrawable(resources)
 
-        // marker.icon = ContextCompat.getDrawable(this, R.drawable.ic_launcher_foreground)
+        marker.position = GeoPoint(position.lattitude, position.longitude)
+        marker.icon = resizedDrawable
         map.overlays.add(marker)
         map.invalidate()
     }
@@ -50,8 +64,16 @@ class MapActivity : AppCompatActivity() {
 
         for ( i in 0..allPoints.size - 1){
             var marker = Marker(map)
+            val imgOriginal = ContextCompat.getDrawable(this, R.drawable.hunter_icon)!!
+            val bitmap = createBitmap(imgOriginal.intrinsicWidth, imgOriginal.intrinsicHeight)
+            val canvas = Canvas(bitmap)
+            imgOriginal.setBounds(0, 0, canvas.width, canvas.height)
+            imgOriginal.draw(canvas)
+            val resizedBitmap = bitmap.scale(200, 200)
+            val resizedDrawable = resizedBitmap.toDrawable(resources)
+
+            marker.icon = resizedDrawable
             marker.position = GeoPoint(allPoints.get(i).lattitude, allPoints.get(i).longitude)
-            // marker.icon = ContextCompat.getDrawable(this, R.drawable.ic_launcher_foreground)
             map.overlays.add(marker)
             map.invalidate()
         }

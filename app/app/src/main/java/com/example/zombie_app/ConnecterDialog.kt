@@ -25,6 +25,8 @@ class ConnecterDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
 
         okBtn.setOnClickListener{
 
+            // La requete !!
+
             Toast.makeText(parent, "Enoyer requete voir si user existe", Toast.LENGTH_SHORT).show()
 
         }

@@ -7,6 +7,7 @@ import android.widget.EditText
 import android.widget.RadioButton
 import android.widget.Toast
 import androidx.annotation.NonNull
+import com.example.zombie_app.MapActivity
 
 class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
     lateinit var fermerBtn : Button
@@ -35,6 +36,8 @@ class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
         utilisateurRadio = findViewById(R.id.utilisateurRadio)
 
         inscriptionBtn.setOnClickListener{
+
+            // La requete !!
 
             Toast.makeText(parent, "Créer un utlisateur avec l'api", Toast.LENGTH_SHORT).show()
 

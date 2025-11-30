@@ -1,10 +1,16 @@
 package com.example.zombie_app
 
 import android.content.Context
+import android.util.Log
+import com.android.volley.AuthFailureError
 import com.android.volley.Request
 import com.android.volley.RequestQueue
+import com.android.volley.Response
 import com.android.volley.toolbox.JsonArrayRequest
+import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
+import org.json.JSONException
+import org.json.JSONObject
 
 object ModeleOffre : SujetOffre {
     var valeur : ListeOffre? = null
@@ -53,6 +59,53 @@ object ModeleOffre : SujetOffre {
     fun updateValeur(valeur : ListeOffre){
         this.valeur = valeur
         avertirObservateurs(valeur)
+    }
+
+    fun updateAccompli(id : Int, photoBase64: String) { // 💡 Retirer le Context, utiliser ModeleOffre.queue
+
+        val url = "http://159.203.33.230/api.php"
+
+        val putData = JSONObject().apply {
+            try {
+                put("id", id)
+                put("accompli", true)
+                put("photo", photoBase64) // 💡 AJOUTER LA PHOTO
+            } catch (e: JSONException) {
+                e.printStackTrace()
+            }
+        }
+
+        val putRequest = object : JsonObjectRequest(
+            Method.PUT,
+            url,
+            putData,
+            Response.Listener { response ->
+                // Succès de la mise à jour API
+                Log.d("PUT_SUCCESS", response.toString())
+
+                // 💡 CORRECTION CRITIQUE : Mettre à jour et notifier le modèle ICI
+                val offreAModifier = valeur?.listsOffres?.get(id)
+                if (offreAModifier != null) {
+                    offreAModifier.accompli = true
+                    offreAModifier.photo = photoBase64 // Mettre à jour la photo
+                    valeur?.let { updateValeur(it) } // Notifier les observateurs (carte, liste)
+                }
+            },
+            Response.ErrorListener { error ->
+                // Erreur API
+                Log.e("PUT_ERROR", error.toString())
+            }
+        ) {
+            @Throws(AuthFailureError::class)
+            override fun getHeaders(): Map<String, String> {
+                val headers: MutableMap<String, String> = HashMap()
+                headers["Content-Type"] = "application/json; charset=utf-8"
+                return headers
+            }
+        }
+
+        // 💡 Utiliser la queue du modèle et non Volley.newRequestQueue
+        queue?.add(putRequest)
     }
 
     fun listeOffreToAdapter(liste: ListeOffre?): ArrayList<HashMap<String, Any>> {

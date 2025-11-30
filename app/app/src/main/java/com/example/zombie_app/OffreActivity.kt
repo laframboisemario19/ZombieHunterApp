@@ -84,19 +84,21 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
             bitmap.let {
                 clickedImageView?.setImageBitmap(it)
             }
-            var modValeur = ModeleOffre.valeur
-            val nouvOffre =  modValeur?.listsOffres?.get(clickedPosition)
-            nouvOffre?.accompli = true
-            nouvOffre?.photo = bitmapToString(bitmap)
-            clickedPosition?.let {
-                if (nouvOffre != null) {
-                    modValeur?.listsOffres?.put(it,nouvOffre)
-                    if (modValeur != null) {
-                        ModeleOffre.updateValeur(modValeur)
-                    }
-                }
+
+            val photoBase64 = bitmapToString(bitmap)
+
+            val offre =  ModeleOffre.valeur?.listsOffres?.values?.elementAt(clickedPosition!!)
+
+            if (offre != null){
+
+                // 💡 CORRECTION : Appeler la mise à jour API et passer la photo
+                ModeleOffre.updateAccompli(offre.id, photoBase64)
+
+
+                Toast.makeText(applicationContext, "Mise à jour de l'offre en cours...", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(applicationContext, "Erreur: Offre introuvable.", Toast.LENGTH_SHORT).show()
             }
-            Toast.makeText(applicationContext, "Cette offre est terminée", Toast.LENGTH_SHORT).show()
         }
     }
 

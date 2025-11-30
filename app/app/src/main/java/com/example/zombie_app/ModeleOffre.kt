@@ -155,4 +155,19 @@ object ModeleOffre : SujetOffre {
         observateurs.forEach { it.changerListeOffres(valeur) }
     }
 
+    fun ajouterOffre(nouvelleOffre: Offre) {
+        if (valeur == null) return
+
+        valeur!!.listsOffres[nouvelleOffre.id] = nouvelleOffre
+
+        // Notifier les observateurs qu'un seul élément a été ajouté
+        avertirObservateursAjout(nouvelleOffre)
+    }
+
+    // 💡 NOUVELLE FONCTION : Avertir UN SEUL ajout, pas toute la liste
+    override fun avertirObservateursAjout(nouvelleOffre: Offre) {
+        listeOffreAdapter = listeOffreToAdapter(valeur) // Mise à jour de la liste d'adaptateur complète
+        observateurs.forEach { it.ajoutOffre(nouvelleOffre) }
+    }
+
 }

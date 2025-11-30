@@ -247,7 +247,18 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
 
     // Implémentations obligatoires (non utilisées ici)
     override fun changerOffre(id: Int, nouvelleOffre: Offre) {}
-    override fun ajoutOffre(nouvelleOffre: Offre) {}
+    override fun ajoutOffre(nouvelleOffre: Offre) {
+        runOnUiThread {
+            if (!nouvelleOffre.accompli) {
+                val marker = addMarker(nouvelleOffre.position)
+                hmMarker[marker] = nouvelleOffre.id
+            }
+            map.invalidate() // Forcer le rafraîchissement
+
+            // OPTIONNEL : Centrer la carte sur la nouvelle offre
+            map.controller.animateTo(GeoPoint(nouvelleOffre.position.lattitude, nouvelleOffre.position.longitude))
+        }
+    }
 
     // --- Classe Interne pour le Clic de Marqueur ---
 

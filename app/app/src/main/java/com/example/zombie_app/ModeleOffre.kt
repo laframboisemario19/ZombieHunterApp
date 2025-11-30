@@ -37,7 +37,7 @@ object ModeleOffre : SujetOffre {
 
                     val offre = Offre(
                         id = obj.getInt("id"),
-                        accompli = obj.getString("accompli") == "t", // true if "t"
+                        accompli = obj.getString("accompli") == "t",
                         date = obj.getString("date_creation"),
                         nbZombies = obj.getInt("nombre_zombie"),
                         description = obj.getString("description"),
@@ -61,7 +61,7 @@ object ModeleOffre : SujetOffre {
         avertirObservateurs(valeur)
     }
 
-    fun updateAccompli(id : Int, photoBase64: String) { // 💡 Retirer le Context, utiliser ModeleOffre.queue
+    fun updateAccompli(id : Int, photoBase64: String) {
 
         val url = "http://159.203.33.230/api.php"
 
@@ -79,18 +79,15 @@ object ModeleOffre : SujetOffre {
             url,
             putData,
             Response.Listener { response ->
-                // Succès de la mise à jour API
                 Log.d("PUT_SUCCESS", response.toString())
 
-                // 💡 CORRECTION CRITIQUE : Mettre à jour et notifier le modèle ICI
                 val offreAModifier = valeur?.listsOffres?.get(id)
                 if (offreAModifier != null) {
                     offreAModifier.accompli = true
-                    valeur?.let { updateValeur(it) } // Notifier les observateurs (carte, liste)
+                    valeur?.let { updateValeur(it) }
                 }
             },
             Response.ErrorListener { error ->
-                // Erreur API
                 Log.e("PUT_ERROR", error.toString())
             }
         ) {
@@ -102,7 +99,6 @@ object ModeleOffre : SujetOffre {
             }
         }
 
-        // 💡 Utiliser la queue du modèle et non Volley.newRequestQueue
         queue?.add(putRequest)
     }
 
@@ -110,8 +106,6 @@ object ModeleOffre : SujetOffre {
         val data = ArrayList<HashMap<String, Any>>()
         if (liste == null) return data
 
-        // 💡 Tri : Trier par la propriété 'accompli'.
-        // 'false' (À faire) vient avant 'true' (Accompli).
         val offresTriees = liste.listsOffres.values.sortedWith(
             compareBy { it.accompli }
         )
@@ -119,7 +113,6 @@ object ModeleOffre : SujetOffre {
         offresTriees.forEach { offre ->
             val hm = HashMap<String, Any>()
 
-            //"2025-11-29 18:38:50..." -> "2025-11-29"
             val dateAff = offre.date.substringBefore(" ") ?: ""
             val nb = offre.nbZombies ?: 0
             val nbAff = if (nb <= 1) "$nb Zombie" else "$nb Zombies"
@@ -160,13 +153,11 @@ object ModeleOffre : SujetOffre {
 
         valeur!!.listsOffres[nouvelleOffre.id] = nouvelleOffre
 
-        // Notifier les observateurs qu'un seul élément a été ajouté
         avertirObservateursAjout(nouvelleOffre)
     }
 
-    // 💡 NOUVELLE FONCTION : Avertir UN SEUL ajout, pas toute la liste
     override fun avertirObservateursAjout(nouvelleOffre: Offre) {
-        listeOffreAdapter = listeOffreToAdapter(valeur) // Mise à jour de la liste d'adaptateur complète
+        listeOffreAdapter = listeOffreToAdapter(valeur)
         observateurs.forEach { it.ajoutOffre(nouvelleOffre) }
     }
 

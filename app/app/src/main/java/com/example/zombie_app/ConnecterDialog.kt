@@ -43,7 +43,6 @@ class ConnecterDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
                 url,
                 jsonBody,
                 { response ->Log.d("VOLLEY", "Response: $response")
-                    // Succès de la réponse du serveur
                     val success = response.optBoolean("success", false)
                     if (success) {
                         val userData = response.optJSONObject("user")

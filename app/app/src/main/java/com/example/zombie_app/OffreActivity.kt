@@ -65,7 +65,7 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
         }
         lanceur = registerForActivityResult(ActivityResultContracts.StartActivityForResult(), CallBackPhoto())
 
-        dataList = ArrayList() // Initialisation vide ou avec les données initiales du Modèle si besoin
+        dataList = ArrayList()
         offreAdapter = monAdapter(this,
             dataList,
             R.layout.composante_offre,
@@ -91,7 +91,6 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
 
             if (offre != null){
 
-                // 💡 CORRECTION : Appeler la mise à jour API et passer la photo
                 ModeleOffre.updateAccompli(offre.id, photoBase64)
 
 
@@ -104,7 +103,7 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
 
     fun bitmapToString(bitmap: Bitmap): String {
         val outputStream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream) // or PNG
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
         val byteArray = outputStream.toByteArray()
         return Base64.encodeToString(byteArray, Base64.DEFAULT)
     }
@@ -123,28 +122,23 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
         super.onStart()
         ModeleOffre.addObsOffre(this)
 
-        // 💡 AJOUTER CECI : Lance l'appel à l'API pour forcer la mise à jour (ce qui appellera changerListeOffres)
+
         ModeleOffre.initialiser(applicationContext)
     }
 
     override fun onStop() {
         super.onStop()
-        // 💡 AJOUTER CECI : Se désinscrire
         ModeleOffre.removeObsOffre(this)
     }
 
     override fun changerListeOffres(nouvelleListe: ListeOffre) {
-        // S'assurer que la mise à jour UI se fait sur le thread principal
         runOnUiThread {
 
-            // 1. Convertir la nouvelle liste du modèle en format d'adaptateur
             val newData = ModeleOffre.listeOffreToAdapter(nouvelleListe)
 
-            // 2. Vider et remplir la liste de données existante (dataList)
             dataList.clear()
             dataList.addAll(newData)
 
-            // 3. Demander à l'adaptateur de se rafraîchir
             offreAdapter.notifyDataSetChanged()
         }
     }

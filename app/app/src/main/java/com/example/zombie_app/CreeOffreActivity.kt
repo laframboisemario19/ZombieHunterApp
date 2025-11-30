@@ -39,7 +39,6 @@ class CreeOffreActivity : AppCompatActivity() {
     var nbrZombieChoisi: String = "0"
     var date: LocalDateTime = LocalDateTime.now()
 
-    // 💡 Variable pour stocker la photo après la capture/importation
     private var photoBitmap: Bitmap? = null
 
 
@@ -61,7 +60,6 @@ class CreeOffreActivity : AppCompatActivity() {
         btnPrendrePhoto = findViewById(R.id.btnPrendrePhoto)
         previewPhoto = findViewById(R.id.previewImage)
 
-        // Initialisation du spinner
         listeNbrZombie.add("-- Nombre de zombie --")
         for (i in 1..5) listeNbrZombie.add(i.toString())
         val adapterNbrZombie = ArrayAdapter(this, android.R.layout.simple_list_item_1, listeNbrZombie)
@@ -70,7 +68,6 @@ class CreeOffreActivity : AppCompatActivity() {
         val ec = Ecouteur()
 
         btnCree.setOnClickListener(ec)
-        // 💡 IMPORTER : Ajout de la logique pour importer (Intent.ACTION_GET_CONTENT)
         btnImporter.setOnClickListener {
             val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                 type = "image/*"
@@ -78,12 +75,11 @@ class CreeOffreActivity : AppCompatActivity() {
             lanceur?.launch(intent)
         }
         btnPrendrePhoto.setOnClickListener(ec)
-        spinnerZombie.onItemSelectedListener = ec // Ajout de l'écouteur pour le spinner
+        spinnerZombie.onItemSelectedListener = ec
 
         lanceur = registerForActivityResult(ActivityResultContracts.StartActivityForResult(), CallBackPhoto())
     }
 
-    // --- Utilitaires ---
 
     fun bitmapToString(bitmap: Bitmap): String {
         val outputStream = ByteArrayOutputStream()
@@ -93,7 +89,6 @@ class CreeOffreActivity : AppCompatActivity() {
         return Base64.encodeToString(byteArray, Base64.DEFAULT)
     }
 
-    // --- Callbacks et Listeners ---
 
     inner class CallBackPhoto : ActivityResultCallback<ActivityResult> {
         override fun onActivityResult(result: ActivityResult) {
@@ -101,10 +96,8 @@ class CreeOffreActivity : AppCompatActivity() {
                 val data = result.data
                 if (data != null) {
                     val bitmap: Bitmap? = if (data.data != null) {
-                        // Image sélectionnée (Importer)
                         MediaStore.Images.Media.getBitmap(contentResolver, data.data)
                     } else {
-                        // Photo prise (Prendre Photo)
                         data.extras?.get("data") as? Bitmap
                     }
 
@@ -122,18 +115,15 @@ class CreeOffreActivity : AppCompatActivity() {
     inner class Ecouteur : View.OnClickListener, AdapterView.OnItemSelectedListener {
         override fun onClick(v: View?) {
             if (v == btnCree) {
-                // Validation basique
                 if (champDescription.text.isEmpty() || champRecompense.text.isEmpty() || nbrZombieChoisi == "0") {
                     Toast.makeText(this@CreeOffreActivity, "Veuillez remplir tous les champs requis et choisir un nombre de zombies.", Toast.LENGTH_LONG).show()
                     return
                 }
 
-                // 💡 Préparation de l'image (si disponible)
                 val photoBase64 = photoBitmap?.let { bitmapToString(it) } ?: "null"
 
                 val position = ModeleOffre.markerTemp
 
-                // 💡 UTILISER LA QUEUE DE ModeleOffre
                 val queue = ModeleOffre.queue ?: run {
                     Toast.makeText(this@CreeOffreActivity, "Erreur : La file d'attente réseau n'est pas initialisée.", Toast.LENGTH_LONG).show()
                     return
@@ -155,22 +145,20 @@ class CreeOffreActivity : AppCompatActivity() {
                     { response ->
                         Log.d("VOLLEY_POST", "Response: $response")
 
-                        // 🚀 CORRECTION CRITIQUE 1 : Mise à jour immédiate du modèle local
                         try {
-                            // L'API devrait retourner l'offre nouvellement créée, y compris son ID
                             val id = response.optInt("id", -1)
                             if (id != -1) {
                                 val nouvelleOffre = Offre(
-                                    id = id, // Utiliser l'ID retourné par l'API
+                                    id = id,
                                     accompli = false,
                                     date = date.toString(),
                                     nbZombies = nbrZombieChoisi.toInt(),
                                     description = champDescription.text.toString(),
-                                    photo = response.optString("photo", photoBase64), // Utiliser l'URL/Base64 retourné
+                                    photo = response.optString("photo", photoBase64),
                                     recompense = champRecompense.text.toString(),
                                     position = position
                                 )
-                                // Notifier les observateurs (MapActivity)
+
                                 ModeleOffre.ajouterOffre(nouvelleOffre)
                                 Toast.makeText(this@CreeOffreActivity, "Offre créée avec succès!", Toast.LENGTH_SHORT).show()
                             }
@@ -178,7 +166,6 @@ class CreeOffreActivity : AppCompatActivity() {
                             Log.e("MODEL_UPDATE", "Erreur lors de la mise à jour locale de l'offre: ${e.message}")
                         }
 
-                        // Fermer l'activité après le succès
                         this@CreeOffreActivity.finish()
                     },
                     { error ->
@@ -190,7 +177,6 @@ class CreeOffreActivity : AppCompatActivity() {
                 queue.add(jsonRequest)
 
             }
-            // 💡 btnImporter est maintenant géré directement dans onCreate
             else if (v == btnPrendrePhoto) {
                 lanceur?.launch(Intent(MediaStore.ACTION_IMAGE_CAPTURE))
             }
@@ -202,12 +188,10 @@ class CreeOffreActivity : AppCompatActivity() {
             position: Int,
             id: Long
         ) {
-            // Le premier élément est "-- Nombre de zombie --"
             nbrZombieChoisi = if (position == 0) "0" else listeNbrZombie[position]
         }
 
         override fun onNothingSelected(parent: AdapterView<*>?) {
-            // Rien à faire
         }
     }
 }

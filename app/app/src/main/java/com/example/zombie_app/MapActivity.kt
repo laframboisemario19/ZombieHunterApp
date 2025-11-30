@@ -27,22 +27,18 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
 
     private val LOCATION_PERMISSION_REQUEST = 1001
 
-    // Propriétés de l'interface utilisateur et des données
     private lateinit var map: MapView
     private lateinit var demandeButton: Button
     private lateinit var voirDemandes: Button
     private lateinit var voirChasseurs: Button
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
-    // OPTIMISATION : Icône de marqueur créée une seule fois
     private lateinit var demandeMarkerIcon: Drawable
 
-    // Données et état
     private var hmMarker = HashMap<Marker, Int>()
     private var aideEnable = false
     private var phoneLocation = GeoPoint(45.5017, -73.5673)
 
-    // Écouteur pour les marqueurs
     private val markerClickListener = MarkerClickListener()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,13 +53,11 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         initializeViews()
         setupMapController()
 
-        // OPTIMISATION CLÉ : Pré-calculer l'icône coûteuse une seule fois
         prepareMarkerIcon()
 
-        setupListeners() // Doit être appelé après prepareMarkerIcon
+        setupListeners()
     }
 
-    // --- Initialisation et configuration ---
 
     private fun setupOsmDroidConfig() {
         Configuration.getInstance().userAgentValue = packageName
@@ -77,7 +71,6 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         demandeButton = findViewById(R.id.demandeButton)
         voirDemandes = findViewById(R.id.voirDemandeButton)
         voirChasseurs = findViewById(R.id.voirChasseursButton)
-        // Initialiser l'état visuel du bouton au démarrage
         updateDemandeButtonState()
     }
 
@@ -89,9 +82,6 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         }
     }
 
-    /**
-     * Crée et stocke l'icône redimensionnée une seule fois pour améliorer la performance.
-     */
     private fun prepareMarkerIcon() {
         val originalDrawable = ContextCompat.getDrawable(this, R.drawable.demandes_img)!!
 
@@ -107,13 +97,10 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
 
     private fun setupListeners() {
         demandeButton.setOnClickListener {
-            // Activer le mode
             aideEnable = true
 
-            // FEEDBACK VISUEL : Mettre à jour l'apparence du bouton
             updateDemandeButtonState()
 
-            // FEEDBACK VISUEL : Afficher un message d'instruction
             Toast.makeText(this, "Cliquez sur la carte pour placer la demande d'aide !", Toast.LENGTH_LONG).show()
         }
 
@@ -127,7 +114,6 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
             startActivity(intent)
         }
 
-        // Gestion du clic sur la carte (pour créer une nouvelle offre)
         map.overlays.add(object : org.osmdroid.views.overlay.Overlay() {
             override fun onSingleTapConfirmed(e: android.view.MotionEvent, mapView: MapView): Boolean {
                 if (aideEnable) {
@@ -135,7 +121,6 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
                     ModeleOffre.markerTemp = MarkerPosition(geoPoint.latitude, geoPoint.longitude)
                     aideEnable = false
 
-                    // FEEDBACK VISUEL : Réinitialiser le style du bouton après l'action
                     updateDemandeButtonState()
 
                     val intent = Intent(this@MapActivity, CreeOffreActivity::class.java)
@@ -147,24 +132,18 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         })
     }
 
-    /**
-     * Gère l'apparence du bouton pour indiquer si le mode de placement est actif.
-     */
     private fun updateDemandeButtonState() {
         if (!aideEnable) {
-            // Mode ACTIF : Utiliser une couleur d'erreur/alerte
             demandeButton.setBackgroundColor(Color.rgb(139, 0, 0))
             demandeButton.setTextColor(Color.WHITE)
             demandeButton.text = "PLACEMENT ACTIF"
         } else {
-            // Mode INACTIF : Utiliser la couleur primaire par défaut
             demandeButton.setBackgroundColor(Color.DKGRAY)
             demandeButton.setTextColor(Color.WHITE)
             demandeButton.text = "DEMANDER DE L'AIDE"
         }
     }
 
-    // --- Gestion de la localisation ---
 
     private fun requestLocationPermission() {
         if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -191,12 +170,10 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         }
     }
 
-    // --- Gestion des marqueurs ---
 
     private fun addMarker(position: MarkerPosition): Marker {
         val marker = Marker(map)
 
-        // Utiliser l'icône précalculée (performant)
         marker.icon = demandeMarkerIcon
         marker.position = GeoPoint(position.lattitude, position.longitude)
         marker.setOnMarkerClickListener(markerClickListener)
@@ -205,7 +182,6 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         return marker
     }
 
-    // --- Cycle de vie et Observateur ---
 
     override fun onResume() {
         super.onResume()
@@ -214,25 +190,23 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         ModeleOffre.valeur?.let { changerListeOffres(it) }
         ModeleOffre.initialiser(applicationContext)
 
-        map.onResume() // Pour osmdroid
+        map.onResume()
     }
 
     override fun onPause() {
         super.onPause()
         ModeleOffre.removeObsOffre(this)
 
-        map.onPause() // Pour osmdroid
+        map.onPause()
     }
 
     override fun changerListeOffres(nouvelleListe: ListeOffre) {
         runOnUiThread {
-            // 1) Retirer les anciens markers
             hmMarker.keys.toList().forEach { m ->
                 map.overlays.remove(m)
             }
             hmMarker.clear()
 
-            // 2) Ajouter les nouveaux markers
             nouvelleListe.listsOffres.values.forEach { offre ->
                 if (!offre.accompli) {
                     val marker = addMarker(offre.position)
@@ -240,12 +214,10 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
                 }
             }
 
-            // 3) Forcer le redraw
             map.invalidate()
         }
     }
 
-    // Implémentations obligatoires (non utilisées ici)
     override fun changerOffre(id: Int, nouvelleOffre: Offre) {}
     override fun ajoutOffre(nouvelleOffre: Offre) {
         runOnUiThread {
@@ -253,14 +225,12 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
                 val marker = addMarker(nouvelleOffre.position)
                 hmMarker[marker] = nouvelleOffre.id
             }
-            map.invalidate() // Forcer le rafraîchissement
+            map.invalidate()
 
-            // OPTIONNEL : Centrer la carte sur la nouvelle offre
             map.controller.animateTo(GeoPoint(nouvelleOffre.position.lattitude, nouvelleOffre.position.longitude))
         }
     }
 
-    // --- Classe Interne pour le Clic de Marqueur ---
 
     inner class MarkerClickListener : Marker.OnMarkerClickListener {
         override fun onMarkerClick(marker: Marker?, mapView: MapView?): Boolean {

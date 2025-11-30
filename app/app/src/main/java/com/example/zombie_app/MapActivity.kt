@@ -3,8 +3,6 @@ package com.example.zombie_app
 import android.content.Intent
 import android.graphics.Canvas
 import android.os.Bundle
-import android.view.MotionEvent
-import android.view.View
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -17,16 +15,14 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import java.io.File
 import org.osmdroid.views.overlay.Marker
-import com.example.zombie_app.OffreDialog
-import org.osmdroid.events.MapListener
-import org.osmdroid.views.overlay.simplefastpoint.SimpleFastPointOverlay
 
 class MapActivity : AppCompatActivity(), Observateur {
 
     lateinit var map : MapView
-    lateinit var button : Button
+    lateinit var demandeButton : Button
+    lateinit var voirDemandes : Button
+    lateinit var voirChasseurs : Button
     var offres = Modele.valeur
-    var markerList = ArrayList<Marker>()
     var ec = Ecouteur()
     var aideEnable = false
 
@@ -45,7 +41,9 @@ class MapActivity : AppCompatActivity(), Observateur {
 
         map = findViewById<MapView>(R.id.map)
         map.setTileSource(TileSourceFactory.MAPNIK)
-        button = findViewById(R.id.aiderButton)
+        demandeButton = findViewById(R.id.demandeButton)
+        voirDemandes = findViewById(R.id.voirDemandeButton)
+        voirChasseurs = findViewById(R.id.voirChasseursButton)
 
         val controller = map.controller
         controller.setZoom(15.0)
@@ -53,11 +51,11 @@ class MapActivity : AppCompatActivity(), Observateur {
 
         for ( i in 0..offres!!.listsOffres.size - 1){
             var offre = offres!!.listsOffres.get(i)
-            addMarker(offre.position)
+            if ( !offre.accompli){ addMarker(offre.position) }
         }
 
         map.overlays.add(object : org.osmdroid.views.overlay.Overlay() {
-            override fun onSingleTapConfirmed(e: android.view.MotionEvent, mapView: org.osmdroid.views.MapView): Boolean {
+           override fun onSingleTapConfirmed(e: android.view.MotionEvent, mapView: org.osmdroid.views.MapView): Boolean {
 
                 if ( aideEnable){
 
@@ -70,17 +68,21 @@ class MapActivity : AppCompatActivity(), Observateur {
                     val i = Intent(this@MapActivity, CreeOffreActivity::class.java)
                     startActivity(i)
 
-                    // val marker = addMarker(position)
-                    // map.overlays.add(marker)
-
+                    return true
                 }
 
-                return true
+                return false
             }
         })
 
-        button.setOnClickListener{
-            aideEnable = true
+        demandeButton.setOnClickListener{ aideEnable = true }
+        voirDemandes.setOnClickListener {
+            var i = Intent(this@MapActivity, OffreActivity::class.java)
+            startActivity(i)
+        }
+        voirChasseurs.setOnClickListener {
+            // var i = Intent(this@MapActivity, OffreActivity::class.java)
+            // startActivity(i)
         }
 
     }
@@ -101,7 +103,6 @@ class MapActivity : AppCompatActivity(), Observateur {
         map.overlays.add(marker)
         map.invalidate()
 
-        markerList.add(marker)
         marker.setOnMarkerClickListener(ec)
 
         return marker
@@ -125,7 +126,6 @@ class MapActivity : AppCompatActivity(), Observateur {
             map.overlays.add(marker)
             map.invalidate()
 
-            markerList.add(marker)
             marker.setOnMarkerClickListener(ec)
         }
 
@@ -133,6 +133,11 @@ class MapActivity : AppCompatActivity(), Observateur {
 
     override fun changement(nouvelleValeur: ListeOffre) {
         offres = nouvelleValeur
+
+        for ( i in 0..offres!!.listsOffres.size - 1){
+            var offre = offres!!.listsOffres.get(i)
+            if ( !offre.accompli){ addMarker(offre.position) }
+        }
     }
 
     inner class Ecouteur : Marker.OnMarkerClickListener{
@@ -141,7 +146,6 @@ class MapActivity : AppCompatActivity(), Observateur {
 
             val dialog = OffreDialog(this@MapActivity)
             dialog.show()
-
 
             return true
         }

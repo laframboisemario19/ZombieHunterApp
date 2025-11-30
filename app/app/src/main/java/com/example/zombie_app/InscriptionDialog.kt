@@ -80,14 +80,20 @@ class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
 
             val jsonObject = JSONObject().apply {
 
-                put("phrase_perso", champPhrase.text.toString())
-                put("longitude", "12.0")
-                put("latitude", "12.0")
-                put("date_naissance", dateNaissance.toString())
-                put("nom_utilisateur", champUserName.text)
-                put("mot_de_passe", champMotDePasse.text)
-                put("est_chasseur", null)
+                put("phrase_perso", "cest lapocalypse")
+                put("longitude", -73.5673)
+                put("latitude", 45.5017)
+                put("date_naissance", "1990-05-15")
+                put("nombre_zombie_tue", 0)
+                put("nombre_accompli", 0)
+                put("nombre_pas", 0)
+                put("nom_utilisateur", "Fred")
+                put("mot_de_passe", "password456")
+                put("est_chasseur", true)
+                put("est_connecte", true)
+                put("rating", 0)
                 put("photo", null)
+
             }
 
             val jsonRequest = JsonObjectRequest (

@@ -22,11 +22,15 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 
+import android.util.Base64
+import java.io.ByteArrayOutputStream
+
 class OffreActivity : AppCompatActivity() , ObservateurOffres {
     lateinit var liste : ListView
     var lanceur: ActivityResultLauncher<Intent>? = null
     var mImageView: ImageView? = null
     var clickedImageView: ImageView? = null
+    var clickedPosition : Int? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,6 +44,7 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
 
         liste = findViewById(R.id.liste_offres)
         liste.setOnItemClickListener{ _,view,position,_ ->
+            clickedPosition = position
             val offreChoisie = view as CardView
             val recomp = offreChoisie.findViewById<TextView>(R.id.offre_recompense).text
             clickedImageView = offreChoisie.findViewById(R.id.offre_photo)
@@ -73,9 +78,30 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
             val extra = result.data!!.extras
             val bitmap: Bitmap = extra!!.get("data") as Bitmap
             mImageView?.setImageBitmap(bitmap)
-            bitmap.let { clickedImageView?.setImageBitmap(it) }
+            bitmap.let {
+                clickedImageView?.setImageBitmap(it)
+            }
+            var modValeur = ModeleOffre.valeur
+            val nouvOffre =  modValeur?.listsOffres?.get(clickedPosition)
+            nouvOffre?.accompli = true
+            nouvOffre?.photo = bitmapToString(bitmap)
+            clickedPosition?.let {
+                if (nouvOffre != null) {
+                    modValeur?.listsOffres?.put(it,nouvOffre)
+                    if (modValeur != null) {
+                        ModeleOffre.updateValeur(modValeur)
+                    }
+                }
+            }
             Toast.makeText(applicationContext, "Cette offre est terminée", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    fun bitmapToString(bitmap: Bitmap): String {
+        val outputStream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream) // or PNG
+        val byteArray = outputStream.toByteArray()
+        return Base64.encodeToString(byteArray, Base64.DEFAULT)
     }
 
     inner class monAdapter(context :Context,

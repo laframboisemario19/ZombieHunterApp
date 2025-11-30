@@ -7,6 +7,7 @@ import com.android.volley.toolbox.JsonArrayRequest
 import com.android.volley.toolbox.Volley
 import org.osmdroid.util.GeoPoint
 import kotlin.String
+import kotlin.random.Random
 
 object ModeleUtilisateur : SujetUtilisateur{
     var valeur : ListeUtilisateur? = null
@@ -34,20 +35,19 @@ object ModeleUtilisateur : SujetUtilisateur{
                     val lon = obj.optDouble("longitude", phonePosition.longitude)
                     val position = MarkerPosition(lat, lon)
 
-
                     if ( obj.getString("est_chasseur").equals("t")){
                         utilisateur = Chasseur(
                             id = obj.getInt("id"),
                             position = position, // Utiliser la position sécurisée
                             nomUsager = obj.getString("nom_utilisateur"),
                             motDePasse = obj.getString("mot_de_passe"),
-                            photo = obj.getString("photo"),
+                            photo = R.drawable.chasseur_image.toString(), //obj.getString("photo"),
                             dateCreationCompte = obj.getString("date_creation"),
                             dateNaissance = obj.getString("date_naissance"),
                             phrasePerso = obj.getString("phrase_perso"),
                             nb_pas = obj.optInt("nombre_pas", 0), // Sécurisation supplémentaire
                             nb_zombie_tue = obj.optInt("nombre_zombie_tue", 0), // Sécurisation supplémentaire
-                            cote = obj.optDouble("rating", 5.0) // Sécurisation supplémentaire
+                            cote = Random.nextDouble(2.0,5.0)//obj.optDouble("rating", 4.0) // Sécurisation supplémentaire
                         )
                     }
                     else{
@@ -63,7 +63,6 @@ object ModeleUtilisateur : SujetUtilisateur{
                         )
                     }
                     liste.listsUtilisateur.put(utilisateur.id, utilisateur)
-
                 }
                 updateValeur(liste)
             },

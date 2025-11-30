@@ -27,6 +27,8 @@ import java.io.ByteArrayOutputStream
 
 class OffreActivity : AppCompatActivity() , ObservateurOffres {
     lateinit var liste : ListView
+    private lateinit var dataList: ArrayList<HashMap<String, Any>>
+    private lateinit var offreAdapter: monAdapter
     var lanceur: ActivityResultLauncher<Intent>? = null
     var mImageView: ImageView? = null
     var clickedImageView: ImageView? = null
@@ -63,14 +65,15 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
         }
         lanceur = registerForActivityResult(ActivityResultContracts.StartActivityForResult(), CallBackPhoto())
 
-        var v = ModeleOffre.listeOffreAdapter
-        val adapter = monAdapter(this,
-            v,
+        dataList = ArrayList() // Initialisation vide ou avec les données initiales du Modèle si besoin
+        offreAdapter = monAdapter(this,
+            dataList,
             R.layout.composante_offre,
             arrayOf("accompli","date", "nbZombies", "description","recompense", "longitude", "lattitude"),
             intArrayOf(R.id.offre_accompli,R.id.offre_date, R.id.nombre_zombies ,
                 R.id.offre_description,R.id.offre_recompense, R.id.offre_longitude, R.id.offre_latitude))
-        liste.adapter = adapter
+
+        liste.adapter = offreAdapter
     }
 
     inner class CallBackPhoto : ActivityResultCallback<ActivityResult> {
@@ -117,22 +120,31 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
     override fun onStart() {
         super.onStart()
         ModeleOffre.addObsOffre(this)
-        //Modele.initialiser(this)
+
+        // 💡 AJOUTER CECI : Lance l'appel à l'API pour forcer la mise à jour (ce qui appellera changerListeOffres)
+        ModeleOffre.initialiser(applicationContext)
     }
 
     override fun onStop() {
         super.onStop()
+        // 💡 AJOUTER CECI : Se désinscrire
+        ModeleOffre.removeObsOffre(this)
     }
 
     override fun changerListeOffres(nouvelleListe: ListeOffre) {
-        var v = ModeleOffre.listeOffreAdapter
-        val adapter = monAdapter(this,
-            v,
-            R.layout.composante_offre,
-            arrayOf("accompli","date", "nbZombies", "description","recompense", "longitude", "lattitude"),
-            intArrayOf(R.id.offre_accompli,R.id.offre_date, R.id.nombre_zombies ,
-                R.id.offre_description,R.id.offre_recompense, R.id.offre_longitude, R.id.offre_latitude))
-        liste.adapter = adapter
+        // S'assurer que la mise à jour UI se fait sur le thread principal
+        runOnUiThread {
+
+            // 1. Convertir la nouvelle liste du modèle en format d'adaptateur
+            val newData = ModeleOffre.listeOffreToAdapter(nouvelleListe)
+
+            // 2. Vider et remplir la liste de données existante (dataList)
+            dataList.clear()
+            dataList.addAll(newData)
+
+            // 3. Demander à l'adaptateur de se rafraîchir
+            offreAdapter.notifyDataSetChanged()
+        }
     }
 
     override fun changerOffre(id: Int, nouvelleOffre: Offre) {

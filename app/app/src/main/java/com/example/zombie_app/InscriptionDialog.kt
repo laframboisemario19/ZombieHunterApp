@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.annotation.NonNull
 import com.android.volley.Request
 import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
 import org.json.JSONObject
 import java.time.LocalDate
@@ -78,35 +79,56 @@ class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
 
             val queue = Volley.newRequestQueue(parent)
 
-            val jsonObject = JSONObject().apply {
+//            val jsonObject = JSONObject().apply {
+//
+//                put("phrase_perso", "cest lapocalypse")
+//                put("longitude", -73.5673)
+//                put("latitude", 45.5017)
+//                put("date_naissance", "1990-05-15")
+//                put("nombre_zombie_tue", 0)
+//                put("nombre_accompli", 0)
+//                put("nombre_pas", 0)
+//                put("nom_utilisateur", "Fred")
+//                put("mot_de_passe", "password456")
+//                put("est_chasseur", true)
+//                put("est_connecte", true)
+//                put("rating", 0)
+//                put("photo", null)
+//
+//            }
+//
+//            val jsonRequest = JsonObjectRequest (
+//                Request.Method.POST, url, jsonObject,
+//                { response ->
+//                    Log.d("VOLLEY", "Response: $response")
+//                },
+//                { error ->
+//                    Log.e("VOLLEY", "Error: ${error.message}")
+//                }
+//            )
+//
+//            queue.add(jsonRequest)
 
-                put("phrase_perso", "cest lapocalypse")
-                put("longitude", -73.5673)
-                put("latitude", 45.5017)
-                put("date_naissance", "1990-05-15")
-                put("nombre_zombie_tue", 0)
-                put("nombre_accompli", 0)
-                put("nombre_pas", 0)
-                put("nom_utilisateur", "Fred")
-                put("mot_de_passe", "password456")
-                put("est_chasseur", true)
-                put("est_connecte", true)
-                put("rating", 0)
-                put("photo", null)
-
+            val params = HashMap<String, String>().apply {
+                put("phrase_perso", champPhrase.text.toString())
+                put("longitude", "-73.5673")
+                put("latitude", "45.5017")
+                put("date_naissance", dateNaissance.toString())
+                put("nom_utilisateur", champUserName.text.toString())
+                put("mot_de_passe", champMotDePasse.text.toString())
+                put("est_chasseur", chasseur)
+                put("photo", "")
             }
 
-            val jsonRequest = JsonObjectRequest (
-                Request.Method.POST, url, jsonObject,
-                { response ->
-                    Log.d("VOLLEY", "Response: $response")
-                },
-                { error ->
-                    Log.e("VOLLEY", "Error: ${error.message}")
-                }
-            )
+            val stringRequest = object : StringRequest(
+                Method.POST, url,
+                { response -> Log.d("VOLLEY", "Response: $response") },
+                { error -> Log.e("VOLLEY", "Error: ${error.message}") }
+            ) {
+                override fun getParams(): MutableMap<String, String> = params
+            }
 
-            queue.add(jsonRequest)
+            queue.add(stringRequest)
 
             dismiss()
         }

@@ -28,10 +28,10 @@ class ChasseurActivity : AppCompatActivity(), ObservateurUtilisateurs  {
         val adapter = monAdapter(this,
             v,
             R.layout.composante_chasseur,
-            arrayOf("nomUsage", "lattitude","longitude", "photo", "phrase_perso","nb_pas",
+            arrayOf("nomUsage", "lattitude","longitude", "photo", "phrase_perso",
                 "nb_zombie_tue","cote"),
             intArrayOf(R.id.chasseur_username, R.id.chasseur_lattitude,
-                R.id.chasseur_longitude,R.id.chasseur_photo, R.id.chasseur_phrase_perso, R.id.chasseur_nb_pas,
+                R.id.chasseur_longitude,R.id.chasseur_photo, R.id.chasseur_phrase_perso,
                 R.id.chasseur_nb_zombies_tues,R.id.chasseur_cote))
         liste.adapter = adapter
 
@@ -78,10 +78,10 @@ class ChasseurActivity : AppCompatActivity(), ObservateurUtilisateurs  {
         val adapter = monAdapter(this,
             v,
             R.layout.composante_chasseur,
-            arrayOf("nomUsage", "lattitude","longitude", "photo", "phrase_perso","nb_pas",
+            arrayOf("nomUsage", "lattitude","longitude", "photo", "phrase_perso",
                 "nb_zombie_tue","cote"),
             intArrayOf(R.id.chasseur_username, R.id.chasseur_lattitude,
-                R.id.chasseur_longitude,R.id.chasseur_photo, R.id.chasseur_phrase_perso, R.id.chasseur_nb_pas,
+                R.id.chasseur_longitude,R.id.chasseur_photo, R.id.chasseur_phrase_perso,
                 R.id.chasseur_nb_zombies_tues,R.id.chasseur_cote))
         liste.adapter = adapter
     }

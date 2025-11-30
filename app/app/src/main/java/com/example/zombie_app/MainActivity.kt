@@ -28,8 +28,10 @@ class MainActivity : AppCompatActivity() {
         btnInscription = findViewById(R.id.btnInscription)
 
         btnConnecter.setOnClickListener{
-            val dialog = ConnecterDialog(this@MainActivity)
-            dialog.show()
+        //    val dialog = ConnecterDialog(this@MainActivity)
+        //    dialog.show()
+            val i = Intent(this@MainActivity, MapActivity::class.java)
+            startActivity(i)
         }
         btnInscription.setOnClickListener{
             val dialog = InscriptionDialog(this@MainActivity)

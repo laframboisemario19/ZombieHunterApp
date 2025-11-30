@@ -11,7 +11,8 @@ import kotlin.String
 object ModeleUtilisateur : SujetUtilisateur{
     var valeur : ListeUtilisateur? = null
     lateinit var listeUtilisateurAdapter : ArrayList<HashMap<String, Any>>
-    var obs : ObservateurUtilisateurs? = null
+    // 💡 CORRECTION : Remplacer l'observateur unique par une liste
+    private val observateurs: ArrayList<ObservateurUtilisateurs> = ArrayList()
     var queue : RequestQueue? = null
     var phonePosition = GeoPoint(45.5017, -73.5673)
 
@@ -28,26 +29,31 @@ object ModeleUtilisateur : SujetUtilisateur{
                     val obj = response.getJSONObject(i)
                     var utilisateur : Utilisateur? = null
 
+                    // 💡 CORRECTION : Utiliser optDouble pour sécuriser la lecture de la position
+                    val lat = obj.optDouble("latitude", phonePosition.latitude)
+                    val lon = obj.optDouble("longitude", phonePosition.longitude)
+                    val position = MarkerPosition(lat, lon)
+
+
                     if ( obj.getString("est_chasseur").equals("t")){
                         utilisateur = Chasseur(
                             id = obj.getInt("id"),
-                            position = MarkerPosition(obj.getDouble("latitude"), obj.getDouble("longitude")),
+                            position = position, // Utiliser la position sécurisée
                             nomUsager = obj.getString("nom_utilisateur"),
                             motDePasse = obj.getString("mot_de_passe"),
                             photo = obj.getString("photo"),
                             dateCreationCompte = obj.getString("date_creation"),
                             dateNaissance = obj.getString("date_naissance"),
                             phrasePerso = obj.getString("phrase_perso"),
-                            nb_pas = obj.getInt("nombre_pas"),
-                            nb_zombie_tue = obj.getInt("nombre_zombie_tue"),
-                            cote = 5.0
-                            // cote = obj.getDouble("rating")
+                            nb_pas = obj.optInt("nombre_pas", 0), // Sécurisation supplémentaire
+                            nb_zombie_tue = obj.optInt("nombre_zombie_tue", 0), // Sécurisation supplémentaire
+                            cote = obj.optDouble("rating", 5.0) // Sécurisation supplémentaire
                         )
                     }
                     else{
                         utilisateur = Demandeur(
                             id = obj.getInt("id"),
-                            position = MarkerPosition(obj.getDouble("latitude"), obj.getDouble("longitude")),
+                            position = position, // Utiliser la position sécurisée
                             nomUsager = obj.getString("nom_utilisateur"),
                             motDePasse = obj.getString("mot_de_passe"),
                             photo = obj.getString("photo"),
@@ -62,7 +68,7 @@ object ModeleUtilisateur : SujetUtilisateur{
                 updateValeur(liste)
             },
             {
-                error ->
+                    error ->
                 error.printStackTrace()
             }
         )
@@ -74,6 +80,7 @@ object ModeleUtilisateur : SujetUtilisateur{
         avertirObservateursUtilisateur(valeur)
     }
 
+    // ... (listeUtilisateurToAdapter reste inchangé) ...
     fun listeUtilisateurToAdapter(liste: ListeUtilisateur?): ArrayList<HashMap<String, Any>> {
         val data = ArrayList<HashMap<String, Any>>()
         if (liste == null) return data
@@ -85,9 +92,9 @@ object ModeleUtilisateur : SujetUtilisateur{
                 //"2025-11-29 18:38:50..." -> "2025-11-29"
                 val lattitude = utilisateur.position.lattitude.toString()
                 val longitude = utilisateur.position.longitude.toString()
-                val nb_pas = "nombre de pas : " + (utilisateur as Chasseur).nb_pas.toString()
+                val nb_pas = "nombre de pas : " + utilisateur.nb_pas.toString()
                 val nb_zombie_tue =
-                    "zombies tués : " + (utilisateur as Chasseur).nb_zombie_tue.toString()
+                    "zombies tués : " + utilisateur.nb_zombie_tue.toString()
 
                 hm["nomUsage"] = utilisateur.nomUsager
                 hm["lattitude"] = lattitude
@@ -96,7 +103,7 @@ object ModeleUtilisateur : SujetUtilisateur{
                 hm["phrase_perso"] = utilisateur.phrasePerso
                 hm["nb_pas"] = nb_pas
                 hm["nb_zombie_tue"] = nb_zombie_tue
-                hm["cote"] = (utilisateur as Chasseur).cote
+                hm["cote"] = utilisateur.cote
 
                 data.add(hm)
             }
@@ -106,15 +113,18 @@ object ModeleUtilisateur : SujetUtilisateur{
 
 
     override fun addObsUtilisateur(o: ObservateurUtilisateurs) {
-        this.obs = o
+        if (!observateurs.contains(o)) {
+            observateurs.add(o)
+        }
     }
 
     override fun removeObsUtilisateur(o: ObservateurUtilisateurs) {
-        this.obs = null
+        observateurs.remove(o)
     }
 
     override fun avertirObservateursUtilisateur(valeur: ListeUtilisateur) {
         listeUtilisateurAdapter = listeUtilisateurToAdapter(valeur)
-        obs?.changerListeUtilisateurs(valeur)
+        // 💡 CORRECTION : Avertir TOUS les observateurs
+        observateurs.forEach { it.changerListeUtilisateurs(valeur) }
     }
 }

@@ -91,8 +91,23 @@ class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
 
             val stringRequest = object : StringRequest(
                 Method.POST, url,
-                { response -> Log.d("VOLLEY", "Response: $response") },
-                { error -> Log.e("VOLLEY", "Error: ${error.message}") }
+                { response ->
+                    Log.d("VOLLEY", "Response: $response")
+
+                    // 💡 CORRECTION : Appeler le rafraîchissement SEULEMENT après le succès de l'inscription
+                    ModeleUtilisateur.initialiser(parent.applicationContext)
+
+                    // Afficher un message de succès (facultatif)
+                    Toast.makeText(parent, "Inscription réussie !", Toast.LENGTH_SHORT).show()
+
+                    dismiss() // Fermer la boîte de dialogue uniquement après succès
+                },
+                { error ->
+                    Log.e("VOLLEY", "Error: ${error.message}")
+                    Toast.makeText(parent, "Erreur d'inscription.", Toast.LENGTH_SHORT).show()
+                    // Gardez le dismiss ici si vous voulez fermer la boîte de dialogue même en cas d'erreur
+                    // dismiss()
+                }
             ) {
                 override fun getParams(): MutableMap<String, String> = params
             }

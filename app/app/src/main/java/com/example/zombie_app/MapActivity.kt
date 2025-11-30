@@ -89,8 +89,8 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
             startActivity(i)
         }
         voirChasseurs.setOnClickListener {
-            // var i = Intent(this@MapActivity, OffreActivity::class.java)
-            // startActivity(i)
+            var i = Intent(this@MapActivity, ChasseurActivity::class.java)
+            startActivity(i)
         }
 
     }

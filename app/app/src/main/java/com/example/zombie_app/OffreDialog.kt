@@ -24,7 +24,6 @@ class OffreDialog(@NonNull val parent : MapActivity) : Dialog(parent) {
         setContentView(R.layout.pop_offre)
 
         btnFermer = findViewById(R.id.fermerButton)
-        btnTue = findViewById(R.id.tuerButton)
 
         root = findViewById<View>(R.id.composante_offre_layout)
         val txtDescription = root.findViewById<TextView>(R.id.offre_description)

@@ -11,11 +11,15 @@ import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
 import org.json.JSONException
 import org.json.JSONObject
+import java.time.LocalDateTime
+import android.annotation.SuppressLint
+import com.google.android.gms.location.FusedLocationProviderClient
 
 object ModeleOffre : SujetOffre {
     var valeur : ListeOffre? = null
     lateinit var listeOffreAdapter : ArrayList<HashMap<String,Any>>
     private val observateurs: ArrayList<ObservateurOffres> = ArrayList()
+    var fusedLocationClient: FusedLocationProviderClient? = null
     var queue : RequestQueue? = null
     var markerTemp = MarkerPosition(0.0, 0.0)
     var offreIdTemp = 0
@@ -159,6 +163,75 @@ object ModeleOffre : SujetOffre {
     override fun avertirObservateursAjout(nouvelleOffre: Offre) {
         listeOffreAdapter = listeOffreToAdapter(valeur)
         observateurs.forEach { it.ajoutOffre(nouvelleOffre) }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun creerOffreUrgence(contexte: Context) {
+        val client = fusedLocationClient
+        if (client == null) {
+            Log.e("LOCATION_ERROR", "FusedLocationProviderClient non initialisé dans ModeleOffre.")
+            return
+        }
+
+        client.lastLocation.addOnSuccessListener { location ->
+            if (location == null) {
+                Log.e("LOCATION_ERROR", "Impossible d'obtenir la position. Offre non créée.")
+                return@addOnSuccessListener
+            }
+
+            val dateCreation = LocalDateTime.now().toString()
+            val descriptionUrgence = "AIDE! Urgence déclenchée par secousse du téléphone."
+            val recompenseUrgence = "200 Z-Coins"
+            val nbZombies = 5
+
+            val jsonObject = JSONObject().apply {
+                put("date_creation", dateCreation)
+                put("description", descriptionUrgence)
+                put("longitude", location.longitude) // 💡 POSITION RÉELLE DU TÉLÉPHONE
+                put("latitude", location.latitude)   // 💡 POSITION RÉELLE DU TÉLÉPHONE
+                put("recompense", recompenseUrgence)
+                put("nombre_zombie", nbZombies)
+                put("accompli", "f")
+                put("photo", JSONObject.NULL)
+            }
+
+            val url = "http://159.203.33.230/api.php"
+            val queueToUse = queue ?: Volley.newRequestQueue(contexte)
+
+            val jsonRequest = JsonObjectRequest(
+                Request.Method.POST, url, jsonObject,
+                { response ->
+                    Log.d("VOLLEY_URGENCE", "Offre d'urgence créée: $response")
+
+                    try {
+                        val id = response.optInt("id", -1)
+                        if (id != -1) {
+                            val nouvelleOffre = Offre(
+                                id = id,
+                                accompli = false,
+                                date = dateCreation,
+                                nbZombies = nbZombies,
+                                description = descriptionUrgence,
+                                photo = response.optString("photo", ""),
+                                recompense = recompenseUrgence,
+                                position = MarkerPosition(location.latitude, location.longitude)
+                            )
+                            ModeleOffre.ajouterOffre(nouvelleOffre)
+                        }
+                    } catch (e: Exception) {
+                        Log.e("MODEL_UPDATE", "Erreur lors de la mise à jour locale de l'offre d'urgence: ${e.message}")
+                    }
+                },
+                { error ->
+                    Log.e("VOLLEY_URGENCE", "Erreur lors de la création de l'offre d'urgence: ${error.message}", error)
+                }
+            )
+
+            queueToUse.add(jsonRequest)
+
+        }.addOnFailureListener {
+            Log.e("LOCATION_ERROR", "Erreur lors de la récupération de la position: ${it.message}")
+        }
     }
 
 }

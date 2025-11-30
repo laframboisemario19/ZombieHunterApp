@@ -20,7 +20,7 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
+        Modele.initialiser(this)
         aide = findViewById(R.id.aide)
         chasse = findViewById(R.id.chasse)
 

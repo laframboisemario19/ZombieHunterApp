@@ -47,48 +47,24 @@ class OffreActivity : AppCompatActivity() , Observateur {
         }
     }
 
-    inner class monAdapter(context :Context, data : ArrayList<HashMap<String, Any>>, resource: Int, from :Array<String>, to : IntArray): SimpleAdapter(context, data, resource, from, to) {
+    inner class monAdapter(context :Context,
+                           data : ArrayList<HashMap<String,
+                                   Any>>, resource: Int, from :Array<String>,
+                           to : IntArray): SimpleAdapter(context, data, resource, from, to) {
         override fun setViewImage(v: ImageView, value: String) {
             Glide.with(this@OffreActivity).load(value).into(v)
 
         }
     }
+
     override fun onStart() {
         super.onStart()
         Modele.addObs(this)
-        Modele.initialiser(this)
+//        Modele.initialiser(this)
     }
 
     override fun onStop() {
         super.onStop()
-    }
-
-    // On doit modifier pour accepter le klaxon
-    fun remplirListe() : ArrayList<HashMap<String, Any>> {
-        var listeDonnees = ArrayList<HashMap<String, Any>>()
-        var hm = HashMap<String,Any>()
-        var position = MarkerPosition(45.5017, -73.5673)
-        hm.put("accompli", false)
-        hm.put("date", "02/04/2097")
-        hm.put("nbZombies", 3)
-        hm.put("description", "Plein de zombies !!!")
-        hm.put("recompense", "Bouteille de lait")
-        hm.put("longitude", position.longitude)
-        hm.put("lattitude", position.lattitude)
-        listeDonnees.add(hm)
-
-        hm = HashMap<String,Any>()
-        position = MarkerPosition(45.5027, -73.5663)
-        hm.put("accompli", false)
-        hm.put("date", "03/04/2097")
-        hm.put("nbZombies", 1)
-        hm.put("description", "Un très méchant zombie...")
-        hm.put("recompense", "Une chèvre")
-        hm.put("longitude", position.longitude)
-        hm.put("lattitude", position.lattitude)
-        listeDonnees.add(hm)
-
-        return listeDonnees
     }
 
     override fun changement(nouvelleValeur: ListeOffre) {
@@ -97,7 +73,8 @@ class OffreActivity : AppCompatActivity() , Observateur {
             v,
             R.layout.composante_offre,
             arrayOf("accompli","date", "nbZombies", "description","recompense", "longitude", "lattitude"),
-            intArrayOf(R.id.offre_accompli,R.id.offre_date, R.id.nombre_zombies ,R.id.offre_description,R.id.offre_recompense, R.id.offre_longitude, R.id.offre_latitude))
+            intArrayOf(R.id.offre_accompli,R.id.offre_date, R.id.nombre_zombies ,
+                R.id.offre_description,R.id.offre_recompense, R.id.offre_longitude, R.id.offre_latitude))
         liste.adapter = adapter
     }
 }

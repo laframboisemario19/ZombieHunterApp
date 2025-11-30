@@ -12,7 +12,6 @@ object Modele : Sujet {
     var obs : Observateur? = null
     var queue : RequestQueue? = null
 
-
     fun initialiser(contexte : Context) {
         val url = "http://159.203.33.230/api.php"
         if ( queue == null){
@@ -57,16 +56,35 @@ object Modele : Sujet {
         val data = ArrayList<HashMap<String, Any>>()
         if (liste == null) return data
 
-        liste.listsOffres?.forEach { offre ->
+        liste.listsOffres.forEach { offre ->
             val hm = HashMap<String, Any>()
-            hm["accompli"]     = offre.accompli
-            hm["date"]         = offre.date
-            hm["nbZombies"]    = offre.nbZombies
-            hm["description"]  = offre.description
-            hm["recompense"]   = offre.recompense
-            hm["longitude"]    = offre.position.longitude
-            hm["lattitude"]    = offre.position.lattitude
-            hm["photo"]        = offre.photo
+
+            //"2025-11-29 18:38:50..." -> "2025-11-29"
+            val dateAff = offre.date.substringBefore(" ") ?: ""
+
+            val nb = offre.nbZombies ?: 0
+            val nbAff = if (nb <= 1) "$nb Zombie" else "$nb Zombies"
+
+            val accompliAff = if (offre.accompli) "Accompli" else "À faire"
+            val descAff = offre.description ?: ""
+
+
+            // 7) position -> formatage nombre avec 5 décimales
+            val lat = offre.position.lattitude ?: 0.0
+            val lon = offre.position.longitude ?: 0.0
+            val latAff = String.format("%.5f", lat)
+            val lonAff = String.format("%.5f", lon)
+
+            // Remplir la HashMap avec les clés que tu utilises dans from = arrayOf(...)
+            hm["accompli"] = accompliAff
+            hm["date"] = dateAff
+            hm["nbZombies"] = nbAff
+            hm["description"] = descAff
+            hm["recompense"] = offre.recompense
+            // attention : tu utilises "lattitude" dans ton mapping, je conserve pour compatibilité
+            hm["lattitude"] = latAff
+            hm["longitude"] = lonAff
+            hm["photo"] = offre.photo
 
             data.add(hm)
         }

@@ -62,7 +62,7 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         // controller.setCenter(GeoPoint(phoneLocation))
 
         for ( i in 0..offres!!.listsOffres.size - 1){
-            var offre = offres!!.listsOffres.get(i)
+            var offre = offres!!.listsOffres.values.elementAt(i)
             if ( !offre.accompli){ addMarker(offre.position) }
         }
 
@@ -147,7 +147,7 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         offres = nouvelleListe
 
         for ( i in 0..offres!!.listsOffres.size - 1){
-            var offre = offres!!.listsOffres.get(i)
+            var offre = offres!!.listsOffres.values.elementAt(i)
             if ( !offre.accompli){ addMarker(offre.position) }
         }
     }

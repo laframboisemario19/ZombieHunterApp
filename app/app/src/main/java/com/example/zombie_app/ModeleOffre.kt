@@ -35,7 +35,7 @@ object ModeleOffre : SujetOffre {
                         recompense = obj.getString("recompense"),
                         position = MarkerPosition(obj.getDouble("latitude"),obj.getDouble("longitude")),
                     )
-                    liste.listsOffres.add(offre)
+                    liste.listsOffres.put(offre.id, offre)
                 }
                 updateValeur(liste)
             },
@@ -55,7 +55,7 @@ object ModeleOffre : SujetOffre {
         val data = ArrayList<HashMap<String, Any>>()
         if (liste == null) return data
 
-        liste.listsOffres.forEach { offre ->
+        liste.listsOffres.values.forEach { offre ->
             val hm = HashMap<String, Any>()
 
             //"2025-11-29 18:38:50..." -> "2025-11-29"

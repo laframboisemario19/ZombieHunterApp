@@ -12,6 +12,7 @@ object ModeleOffre : SujetOffre {
     var obs : ObservateurOffres? = null
     var queue : RequestQueue? = null
     var markerTemp = MarkerPosition(0.0, 0.0)
+    var offreIdTemp = 0
 
     fun initialiser(contexte : Context) {
         val url = "http://159.203.33.230/api.php"

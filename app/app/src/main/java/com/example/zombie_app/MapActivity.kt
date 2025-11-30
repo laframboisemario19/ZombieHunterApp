@@ -29,6 +29,7 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
     lateinit var voirDemandes : Button
     lateinit var voirChasseurs : Button
     lateinit var fusedLocationClient: FusedLocationProviderClient
+    var hmMarker = HashMap<Marker, Int>()
     var offres = ModeleOffre.valeur
     var ec = Ecouteur()
     var aideEnable = false
@@ -63,7 +64,9 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
 
         for ( i in 0..offres!!.listsOffres.size - 1){
             var offre = offres!!.listsOffres.values.elementAt(i)
-            if ( !offre.accompli){ addMarker(offre.position) }
+            if ( !offre.accompli){
+                hmMarker.put(addMarker(offre.position), offre.id)
+            }
         }
 
         map.overlays.add(object : org.osmdroid.views.overlay.Overlay() {
@@ -118,28 +121,6 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         marker.setOnMarkerClickListener(ec)
 
         return marker
-
-    }
-
-    fun addAllMarkers(allPoints : ArrayList<MarkerPosition>) {
-
-        for ( i in 0..allPoints.size - 1){
-            var marker = Marker(map)
-            val imgOriginal = ContextCompat.getDrawable(this, R.drawable.hunter_icon)!!
-            val bitmap = createBitmap(imgOriginal.intrinsicWidth, imgOriginal.intrinsicHeight)
-            val canvas = Canvas(bitmap)
-            imgOriginal.setBounds(0, 0, canvas.width, canvas.height)
-            imgOriginal.draw(canvas)
-            val resizedBitmap = bitmap.scale(200, 200)
-            val resizedDrawable = resizedBitmap.toDrawable(resources)
-
-            marker.icon = resizedDrawable
-            marker.position = GeoPoint(allPoints.get(i).lattitude, allPoints.get(i).longitude)
-            map.overlays.add(marker)
-            map.invalidate()
-
-            marker.setOnMarkerClickListener(ec)
-        }
 
     }
 
@@ -203,6 +184,7 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
     inner class Ecouteur : Marker.OnMarkerClickListener{
         override fun onMarkerClick(marker: Marker?, mapView: MapView?): Boolean {
             marker?.infoWindow = null
+            ModeleOffre.offreIdTemp = hmMarker.get(marker)!!
 
             val dialog = OffreDialog(this@MapActivity)
             dialog.show()

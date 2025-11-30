@@ -6,7 +6,9 @@
     android:background="@drawable/rounded_bg"
     android:padding="16dp">
 
-    <include layout="@layout/composante_offre" />
+    <include
+        android:id="@+id/composante_offre_layout"
+        layout="@layout/composante_offre" />
 
     <LinearLayout
         android:layout_width="match_parent"

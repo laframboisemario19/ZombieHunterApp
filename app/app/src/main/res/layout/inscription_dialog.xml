@@ -26,28 +26,21 @@
                 android:text="Inscription" />
 
             <EditText
-                android:id="@+id/champNomFamille"
+                android:id="@+id/champUserName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ems="10"
-                android:hint="Nom"
-                android:inputType="text" />
-
-            <EditText
-                android:id="@+id/champPrenom"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ems="10"
-                android:hint="Prenom"
+                android:hint="Nom d'utilisateur"
                 android:inputType="text" />
 
             <EditText
                 android:id="@+id/champDateNaissance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ems="10"
+                android:clickable="true"
+                android:focusable="false"
                 android:hint="Date de naissance"
-                android:inputType="text" />
+                tools:ignore="MissingConstraints" />
 
             <EditText
                 android:id="@+id/champPhrase"
@@ -58,7 +51,7 @@
                 android:inputType="text" />
 
             <EditText
-                android:id="@+id/champChoisirMotDePasse"
+                android:id="@+id/champMotDePasse"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ems="10"

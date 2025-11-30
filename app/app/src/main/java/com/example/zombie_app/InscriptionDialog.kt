@@ -1,24 +1,38 @@
 package com.example.zombie_app
 
+import android.app.DatePickerDialog
 import android.app.Dialog
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.RadioButton
 import android.widget.Toast
 import androidx.annotation.NonNull
-import com.example.zombie_app.MapActivity
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.Volley
+import org.json.JSONObject
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Calendar
 
 class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
     lateinit var fermerBtn : Button
     lateinit var inscriptionBtn : Button
-    lateinit var champPrenom : EditText
-    lateinit var champNomFamille : EditText
-    lateinit var champChoisirMotDePasse : EditText
+    lateinit var champUserName : EditText
+    lateinit var champMotDePasse : EditText
     lateinit var champDateNaissance : EditText
     lateinit var champPhrase : EditText
     lateinit var chasseurRadio : RadioButton
     lateinit var utilisateurRadio : RadioButton
+
+    var dateNaissance : LocalDate? = null
+
+    var url = "http://159.203.33.230/api_utilisateur.php"
+    var date : LocalDateTime = LocalDateTime.now()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,21 +41,70 @@ class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
 
         fermerBtn = findViewById(R.id.fermerBtn)
         inscriptionBtn = findViewById(R.id.inscriptionBtn)
-        champPrenom = findViewById(R.id.champPrenom)
-        champNomFamille = findViewById(R.id.champNomFamille)
-        champChoisirMotDePasse = findViewById(R.id.champChoisirMotDePasse)
+        champUserName = findViewById(R.id.champUserName)
+        champMotDePasse = findViewById(R.id.champMotDePasse)
         champDateNaissance = findViewById(R.id.champDateNaissance)
         champPhrase = findViewById(R.id.champPhrase)
         chasseurRadio = findViewById(R.id.chasseurRadio)
         utilisateurRadio = findViewById(R.id.utilisateurRadio)
 
+        champDateNaissance.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            val annee = calendar.get(Calendar.YEAR)
+            val mois = calendar.get(Calendar.MONTH)
+            val jour = calendar.get(Calendar.DAY_OF_MONTH)
+            val datePickerDialog = DatePickerDialog(
+                parent,
+                { _, year, monthOfYear, dayOfMonth ->
+                    val formatter = DateTimeFormatter.ofPattern("d/M/yyyy")
+                    dateNaissance = LocalDate.parse("$dayOfMonth/${monthOfYear + 1}/$year", formatter)
+                    champDateNaissance.setText(dateNaissance.toString())
+                },
+                annee, mois, jour
+            )
+
+            datePickerDialog.show()
+        }
+
+
         inscriptionBtn.setOnClickListener{
+            var chasseur = "false"
+            if (chasseurRadio.isChecked) {
+                chasseur = "true"
+            }
 
             // La requete !!
+            //var position = ModeleOffre.markerTemp
 
-            Toast.makeText(parent, "Créer un utlisateur avec l'api", Toast.LENGTH_SHORT).show()
+            val queue = Volley.newRequestQueue(parent)
 
+            val jsonObject = JSONObject().apply {
+
+                put("phrase_perso", champPhrase.text.toString())
+                put("longitude", "12.0")
+                put("latitude", "12.0")
+                put("date_naissance", dateNaissance.toString())
+                put("nom_utilisateur", champUserName.text)
+                put("mot_de_passe", champMotDePasse.text)
+                put("est_chasseur", null)
+                put("photo", null)
+            }
+
+            val jsonRequest = JsonObjectRequest (
+                Request.Method.POST, url, jsonObject,
+                { response ->
+                    Log.d("VOLLEY", "Response: $response")
+                },
+                { error ->
+                    Log.e("VOLLEY", "Error: ${error.message}")
+                }
+            )
+
+            queue.add(jsonRequest)
+
+            dismiss()
         }
+
         fermerBtn.setOnClickListener{
 
             dismiss()

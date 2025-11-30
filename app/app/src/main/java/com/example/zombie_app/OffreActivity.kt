@@ -27,6 +27,7 @@ class OffreActivity : AppCompatActivity() , Observateur {
     lateinit var liste : ListView
     var lanceur: ActivityResultLauncher<Intent>? = null
     var mImageView: ImageView? = null
+    var clickedImageView: ImageView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,6 +43,7 @@ class OffreActivity : AppCompatActivity() , Observateur {
         liste.setOnItemClickListener{ _,view,_,_ ->
             val offreChoisie = view as CardView
             val recomp = offreChoisie.findViewById<TextView>(R.id.offre_recompense).text
+            clickedImageView = offreChoisie.findViewById(R.id.offre_photo)
             val builder = AlertDialog.Builder(this)
             builder.setTitle("Confirmez que la tâche est accomplie")
             builder.setMessage("Veuillez prendre une photo, une fois confirmé, vous allez recevoir la recompense suivant: ${recomp.toString()}")
@@ -72,6 +74,7 @@ class OffreActivity : AppCompatActivity() , Observateur {
             val extra = result.data!!.extras
             val bitmap: Bitmap = extra!!.get("data") as Bitmap
             mImageView?.setImageBitmap(bitmap)
+            bitmap.let { clickedImageView?.setImageBitmap(it) }
             Toast.makeText(applicationContext, "Cette offre est terminée", Toast.LENGTH_SHORT).show()
         }
     }

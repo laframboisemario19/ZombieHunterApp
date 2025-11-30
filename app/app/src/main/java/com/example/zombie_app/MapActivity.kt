@@ -1,5 +1,6 @@
 package com.example.zombie_app
 
+import android.content.Intent
 import android.graphics.Canvas
 import android.os.Bundle
 import android.view.MotionEvent
@@ -57,15 +58,19 @@ class MapActivity : AppCompatActivity() {
             override fun onSingleTapConfirmed(e: android.view.MotionEvent, mapView: org.osmdroid.views.MapView): Boolean {
 
                 if ( aideEnable){
+
                     val proj = mapView.projection
                     val geoPoint = proj.fromPixels(e.x.toInt(), e.y.toInt())
                     val position = MarkerPosition(geoPoint.latitude, geoPoint.longitude)
 
-                    val marker = addMarker(position)
-
-                    map.overlays.add(marker)
-
+                    Modele.markerTemp = position
                     aideEnable = false
+                    val i = Intent(this@MapActivity, CreeOffreActivity::class.java)
+                    startActivity(i)
+
+                    // val marker = addMarker(position)
+                    // map.overlays.add(marker)
+
                 }
 
                 return true

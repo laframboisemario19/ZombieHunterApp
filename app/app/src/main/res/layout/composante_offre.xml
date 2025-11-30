@@ -63,8 +63,9 @@
                 android:layout_weight="2"
                 android:paddingRight="8dp"
                 android:text="Lorem ipsum dolor sit amet Lorem ipsum dolor sit amet Lorem ipsum dolor sit amet Lorem ipsum dolor sit amet Lorem ipsum dolor sit amet "
-                android:textColor="#444"
-                android:textSize="15sp" />
+                android:textColor="#FFF"
+                android:textSize="15sp"
+                app:fontFamily="@font/ubuntu" />
 
             <ImageView
                 android:id="@+id/offre_photo"
@@ -72,7 +73,7 @@
                 android:layout_height="100dp"
                 android:layout_weight="1"
                 android:background="@drawable/rounded_bg"
-                android:paddingTop="20dp"
+                android:paddingTop="10dp"
                 android:scaleType="centerCrop"
                 android:src="@drawable/hunter_icon" />
         </LinearLayout>
@@ -98,21 +99,24 @@
                 android:id="@+id/offre_position"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Position:" />
+                android:text="Position:"
+                app:fontFamily="@font/ubuntu" />
 
             <TextView
                 android:id="@+id/offre_latitude"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="43.83746" />
+                android:text="43.83746"
+                app:fontFamily="@font/ubuntu" />
 
             <TextView
                 android:id="@+id/offre_longitude"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="-73.3746" />
+                android:text="-73.3746"
+                app:fontFamily="@font/ubuntu" />
         </LinearLayout>
 
     </LinearLayout>

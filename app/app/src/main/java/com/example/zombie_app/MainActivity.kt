@@ -1,6 +1,7 @@
 package com.example.zombie_app
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
@@ -11,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 class MainActivity : AppCompatActivity() {
     lateinit var aide : Button
     lateinit var chasse : Button
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -34,5 +36,8 @@ class MainActivity : AppCompatActivity() {
             i.putExtra("situation", "chasse")
             startActivity(i)
         }
+
     }
+
 }
+

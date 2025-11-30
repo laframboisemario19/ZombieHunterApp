@@ -41,7 +41,7 @@ object ModeleUtilisateur : SujetUtilisateur{
                             position = position, // Utiliser la position sécurisée
                             nomUsager = obj.getString("nom_utilisateur"),
                             motDePasse = obj.getString("mot_de_passe"),
-                            photo = R.drawable.chasseur_image.toString(), //obj.getString("photo"),
+                            photo = obj.getString("photo"),
                             dateCreationCompte = obj.getString("date_creation"),
                             dateNaissance = obj.getString("date_naissance"),
                             phrasePerso = obj.getString("phrase_perso"),
@@ -98,7 +98,11 @@ object ModeleUtilisateur : SujetUtilisateur{
                 hm["nomUsage"] = utilisateur.nomUsager
                 hm["lattitude"] = lattitude
                 hm["longitude"] = longitude
-                hm["photo"] = utilisateur.photo
+                if(nb_zombie_tue.toInt() % 2 == 0){
+                    hm["photo"] = R.drawable.chasseur_image.toString()
+                }else{
+                    hm["photo"] = R.drawable.female_chasseur.toString()
+                }
                 hm["phrase_perso"] = utilisateur.phrasePerso
                 hm["nb_pas"] = nb_pas
                 hm["nb_zombie_tue"] = nb_zombie_tue

@@ -69,7 +69,6 @@ object ModeleOffre : SujetOffre {
             try {
                 put("id", id)
                 put("accompli", true)
-                put("photo", photoBase64) // 💡 AJOUTER LA PHOTO
             } catch (e: JSONException) {
                 e.printStackTrace()
             }
@@ -87,7 +86,6 @@ object ModeleOffre : SujetOffre {
                 val offreAModifier = valeur?.listsOffres?.get(id)
                 if (offreAModifier != null) {
                     offreAModifier.accompli = true
-                    offreAModifier.photo = photoBase64 // Mettre à jour la photo
                     valeur?.let { updateValeur(it) } // Notifier les observateurs (carte, liste)
                 }
             },

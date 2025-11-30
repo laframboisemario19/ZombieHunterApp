@@ -23,6 +23,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         ModeleOffre.initialiser(applicationContext)
+        ModeleUtilisateur.initialiser(applicationContext)
         btnConnecter = findViewById(R.id.btnConnecter)
         btnInscription = findViewById(R.id.btnInscription)
 

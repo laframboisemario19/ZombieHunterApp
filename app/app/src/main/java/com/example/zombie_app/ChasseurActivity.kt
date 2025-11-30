@@ -41,6 +41,24 @@ class ChasseurActivity : AppCompatActivity(), ObservateurUtilisateurs  {
                            data : ArrayList<HashMap<String,
                                    Any>>, resource: Int, from :Array<String>,
                            to : IntArray): SimpleAdapter(context, data, resource, from, to) {
+
+        init {
+            // ViewBinder to correctly bind the RatingBar
+            viewBinder = SimpleAdapter.ViewBinder { view, data, _ ->
+                if (view is android.widget.RatingBar) {
+                    val rating = when (data) {
+                        is Number -> data.toFloat()
+                        is String -> data.toFloatOrNull() ?: 0f
+                        else -> 0f
+                    }
+                    view.rating = rating
+                    true
+                } else {
+                    false // all other views handled normally by SimpleAdapter
+                }
+            }
+        }
+
         override fun setViewImage(v: ImageView, value: String) {
             Glide.with(this@ChasseurActivity).load(value).into(v)
 
@@ -62,7 +80,7 @@ class ChasseurActivity : AppCompatActivity(), ObservateurUtilisateurs  {
         val adapter = monAdapter(this,
             v,
             R.layout.composante_chasseur,
-            arrayOf("nomUsager", "lattitude","longitude", "photo", "phrasePerso","nb_pas",
+            arrayOf("nomUsage", "lattitude","longitude", "photo", "phrase_perso","nb_pas",
                 "nb_zombie_tue","cote"),
             intArrayOf(R.id.chasseur_username, R.id.chasseur_lattitude,
                 R.id.chasseur_longitude,R.id.chasseur_photo, R.id.chasseur_phrase_perso, R.id.chasseur_nb_pas,

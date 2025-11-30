@@ -2,8 +2,6 @@ package com.example.zombie_app
 
 class Demandeur(
     id : Int,
-    prenom : String,
-    nom : String,
     position: MarkerPosition,
     nomUsager : String,
     motDePasse : String,
@@ -11,8 +9,6 @@ class Demandeur(
     dateCreationCompte : String,
     dateNaissance : String,
     phrasePerso : String): Utilisateur(id,
-    prenom,
-    nom,
     position,
     nomUsager,
     motDePasse,

@@ -2,8 +2,6 @@ package com.example.zombie_app
 
 class Chasseur (
     id : Int,
-    prenom : String,
-    nom : String,
     position: MarkerPosition,
     nomUsager : String,
     motDePasse : String,
@@ -13,9 +11,7 @@ class Chasseur (
     phrasePerso : String,
     val nb_pas : Int,
     val nb_zombie_tue : Int,
-    val cote : Int) : Utilisateur(id,
-    prenom,
-    nom,
+    val cote : Double) : Utilisateur(id,
     position,
     nomUsager,
     motDePasse,

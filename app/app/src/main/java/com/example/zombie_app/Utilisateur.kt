@@ -4,8 +4,6 @@ import java.io.Serializable
 
 open class Utilisateur (
     val id : Int,
-    val prenom : String,
-    val nom : String,
     val position: MarkerPosition,
     val nomUsager : String,
     val motDePasse : String,

@@ -11,52 +11,49 @@ import kotlin.String
 object ModeleUtilisateur : SujetUtilisateur{
     var valeur : ListeUtilisateur? = null
     lateinit var listeUtilisateurAdapter : ArrayList<HashMap<String, Any>>
+    // 💡 CORRECTION : Remplacer l'observateur unique par une liste
     private val observateurs: ArrayList<ObservateurUtilisateurs> = ArrayList()
-    private var isQueueInitialized = false // 💡 Ajout d'un drapeau pour la queue
     var queue : RequestQueue? = null
     var phonePosition = GeoPoint(45.5017, -73.5673)
 
     fun initialiser(contexte : Context) {
         val url = "http://159.203.33.230/api_utilisateur.php"
-
-        // 💡 OPTIMISATION : Assurer l'initialisation unique de la queue
-        if (!isQueueInitialized) {
+        if ( queue == null) {
             queue = Volley.newRequestQueue(contexte)
-            isQueueInitialized = true
         }
-
         val jsonArrayRequest = JsonArrayRequest(
             Request.Method.GET, url, null,
             { response ->
                 val liste = ListeUtilisateur()
                 for ( i in 0 until response.length()) {
                     val obj = response.getJSONObject(i)
+                    var utilisateur : Utilisateur? = null
 
-                    // Lecture sécurisée des positions
+                    // 💡 CORRECTION : Utiliser optDouble pour sécuriser la lecture de la position
                     val lat = obj.optDouble("latitude", phonePosition.latitude)
                     val lon = obj.optDouble("longitude", phonePosition.longitude)
                     val position = MarkerPosition(lat, lon)
 
-                    val isChasseur = obj.getString("est_chasseur").equals("t")
 
-                    val utilisateur = if (isChasseur){
-                        Chasseur(
+                    if ( obj.getString("est_chasseur").equals("t")){
+                        utilisateur = Chasseur(
                             id = obj.getInt("id"),
-                            position = position,
+                            position = position, // Utiliser la position sécurisée
                             nomUsager = obj.getString("nom_utilisateur"),
                             motDePasse = obj.getString("mot_de_passe"),
                             photo = obj.getString("photo"),
                             dateCreationCompte = obj.getString("date_creation"),
                             dateNaissance = obj.getString("date_naissance"),
                             phrasePerso = obj.getString("phrase_perso"),
-                            nb_pas = obj.optInt("nombre_pas", 0),
-                            nb_zombie_tue = obj.optInt("nombre_zombie_tue", 0),
-                            cote = obj.optDouble("rating", 5.0)
+                            nb_pas = obj.optInt("nombre_pas", 0), // Sécurisation supplémentaire
+                            nb_zombie_tue = obj.optInt("nombre_zombie_tue", 0), // Sécurisation supplémentaire
+                            cote = obj.optDouble("rating", 5.0) // Sécurisation supplémentaire
                         )
-                    } else {
-                        Demandeur(
+                    }
+                    else{
+                        utilisateur = Demandeur(
                             id = obj.getInt("id"),
-                            position = position,
+                            position = position, // Utiliser la position sécurisée
                             nomUsager = obj.getString("nom_utilisateur"),
                             motDePasse = obj.getString("mot_de_passe"),
                             photo = obj.getString("photo"),
@@ -66,10 +63,12 @@ object ModeleUtilisateur : SujetUtilisateur{
                         )
                     }
                     liste.listsUtilisateur.put(utilisateur.id, utilisateur)
+
                 }
                 updateValeur(liste)
             },
-            { error ->
+            {
+                    error ->
                 error.printStackTrace()
             }
         )
@@ -81,6 +80,7 @@ object ModeleUtilisateur : SujetUtilisateur{
         avertirObservateursUtilisateur(valeur)
     }
 
+    // ... (listeUtilisateurToAdapter reste inchangé) ...
     fun listeUtilisateurToAdapter(liste: ListeUtilisateur?): ArrayList<HashMap<String, Any>> {
         val data = ArrayList<HashMap<String, Any>>()
         if (liste == null) return data
@@ -89,10 +89,12 @@ object ModeleUtilisateur : SujetUtilisateur{
             if ( utilisateur is Chasseur ) {
                 val hm = HashMap<String, Any>()
 
+                //"2025-11-29 18:38:50..." -> "2025-11-29"
                 val lattitude = utilisateur.position.lattitude.toString()
                 val longitude = utilisateur.position.longitude.toString()
                 val nb_pas = "nombre de pas : " + utilisateur.nb_pas.toString()
-                val nb_zombie_tue = "zombies tués : " + utilisateur.nb_zombie_tue.toString()
+                val nb_zombie_tue =
+                    "zombies tués : " + utilisateur.nb_zombie_tue.toString()
 
                 hm["nomUsage"] = utilisateur.nomUsager
                 hm["lattitude"] = lattitude
@@ -122,6 +124,7 @@ object ModeleUtilisateur : SujetUtilisateur{
 
     override fun avertirObservateursUtilisateur(valeur: ListeUtilisateur) {
         listeUtilisateurAdapter = listeUtilisateurToAdapter(valeur)
+        // 💡 CORRECTION : Avertir TOUS les observateurs
         observateurs.forEach { it.changerListeUtilisateurs(valeur) }
     }
 }

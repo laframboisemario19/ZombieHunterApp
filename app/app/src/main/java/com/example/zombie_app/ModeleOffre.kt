@@ -110,7 +110,13 @@ object ModeleOffre : SujetOffre {
         val data = ArrayList<HashMap<String, Any>>()
         if (liste == null) return data
 
-        liste.listsOffres.values.forEach { offre ->
+        // 💡 Tri : Trier par la propriété 'accompli'.
+        // 'false' (À faire) vient avant 'true' (Accompli).
+        val offresTriees = liste.listsOffres.values.sortedWith(
+            compareBy { it.accompli }
+        )
+
+        offresTriees.forEach { offre ->
             val hm = HashMap<String, Any>()
 
             //"2025-11-29 18:38:50..." -> "2025-11-29"

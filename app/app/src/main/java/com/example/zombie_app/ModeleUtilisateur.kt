@@ -55,7 +55,7 @@ object ModeleUtilisateur : SujetUtilisateur{
                             phrasePerso = obj.getString("phrase_perso")
                         )
                     }
-                    liste.listsUtilisateur.add(utilisateur)
+                    liste.listsUtilisateur.put(utilisateur.id, utilisateur)
 
                 }
                 updateValeur(liste)
@@ -77,7 +77,7 @@ object ModeleUtilisateur : SujetUtilisateur{
         val data = ArrayList<HashMap<String, Any>>()
         if (liste == null) return data
 
-        liste.listsUtilisateur.forEach { utilisateur ->
+        liste.listsUtilisateur.values.forEach { utilisateur ->
             val hm = HashMap<String, Any>()
 
             //"2025-11-29 18:38:50..." -> "2025-11-29"

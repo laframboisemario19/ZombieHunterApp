@@ -39,7 +39,7 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
         }
 
         liste = findViewById(R.id.liste_offres)
-        liste.setOnItemClickListener{ _,view,_,_ ->
+        liste.setOnItemClickListener{ _,view,position,_ ->
             val offreChoisie = view as CardView
             val recomp = offreChoisie.findViewById<TextView>(R.id.offre_recompense).text
             clickedImageView = offreChoisie.findViewById(R.id.offre_photo)

@@ -26,6 +26,7 @@ object ModeleOffre : SujetOffre {
                     val obj = response.getJSONObject(i)
 
                     val offre = Offre(
+                        id = obj.getInt("id"),
                         accompli = obj.getString("accompli") == "t", // true if "t"
                         date = obj.getString("date_creation"),
                         nbZombies = obj.getInt("nombre_zombie"),

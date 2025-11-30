@@ -35,8 +35,6 @@ class MainActivity : AppCompatActivity() {
             val dialog = InscriptionDialog(this@MainActivity)
             dialog.show()
         }
-
     }
-
 }
 

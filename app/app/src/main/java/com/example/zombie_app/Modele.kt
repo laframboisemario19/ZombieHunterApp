@@ -102,7 +102,7 @@ object Modele : Sujet {
 
     override fun avertirObservateurs(valeur : ListeOffre) {
         listeOffreAdapter = listeOffreToAdapter(valeur)
-        obs!!.changement(valeur)
+        obs?.changement(valeur)
     }
 
 }

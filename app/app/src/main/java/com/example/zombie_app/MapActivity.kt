@@ -21,10 +21,11 @@ import com.example.zombie_app.OffreDialog
 import org.osmdroid.events.MapListener
 import org.osmdroid.views.overlay.simplefastpoint.SimpleFastPointOverlay
 
-class MapActivity : AppCompatActivity() {
+class MapActivity : AppCompatActivity(), Observateur {
 
     lateinit var map : MapView
     lateinit var button : Button
+    var offres = Modele.valeur
     var markerList = ArrayList<Marker>()
     var ec = Ecouteur()
     var aideEnable = false
@@ -46,13 +47,14 @@ class MapActivity : AppCompatActivity() {
         map.setTileSource(TileSourceFactory.MAPNIK)
         button = findViewById(R.id.aiderButton)
 
-
         val controller = map.controller
         controller.setZoom(15.0)
         controller.setCenter(GeoPoint(45.5017, -73.5673)) // Montréal
 
-        val posTest = MarkerPosition(45.5017, -73.5673)
-        addMarker(posTest)
+        for ( i in 0..offres!!.listsOffres.size - 1){
+            var offre = offres!!.listsOffres.get(i)
+            addMarker(offre.position)
+        }
 
         map.overlays.add(object : org.osmdroid.views.overlay.Overlay() {
             override fun onSingleTapConfirmed(e: android.view.MotionEvent, mapView: org.osmdroid.views.MapView): Boolean {
@@ -127,6 +129,10 @@ class MapActivity : AppCompatActivity() {
             marker.setOnMarkerClickListener(ec)
         }
 
+    }
+
+    override fun changement(nouvelleValeur: ListeOffre) {
+        offres = nouvelleValeur
     }
 
     inner class Ecouteur : Marker.OnMarkerClickListener{

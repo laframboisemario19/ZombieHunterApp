@@ -30,7 +30,7 @@
             android:id="@+id/btnCree"
             android:layout_width="100dp"
             android:layout_height="wrap_content"
-            android:text="Créé"
+            android:text="CRÉÉ"
             app:fontFamily="@font/ubuntu"/>
     </LinearLayout>
 

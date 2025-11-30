@@ -3,6 +3,12 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
+    <color name="backgroundDark">#0B0B0B</color>       <!-- Deep matte black -->
+    <color name="bloodRed">#8B0000</color>             <!-- Dark blood red -->
+    <color name="splatterRed">#B71C1C</color>          <!-- Brighter blood highlight -->
+    <color name="boneWhite">#F5F5F5</color>            <!-- Almost white -->
+    <color name="textGray">#B0B0B0</color>
+
     <!-- Background / surfaces -->
     <color name="color_background">#121212</color>
     <color name="color_surface">#1E1E1E</color> <!-- surface slightly lighter if needed -->

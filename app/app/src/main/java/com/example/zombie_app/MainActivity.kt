@@ -22,21 +22,23 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        ModeleOffre.initialiser(applicationContext)
-        ModeleUtilisateur.initialiser(applicationContext)
+
+        // Les appels réseau ont été retirés de onCreate pour améliorer le temps de démarrage.
+
         btnConnecter = findViewById(R.id.btnConnecter)
         btnInscription = findViewById(R.id.btnInscription)
 
         btnConnecter.setOnClickListener{
+            // Initialisation ici pour avoir les utilisateurs avant la tentative de connexion
+            ModeleUtilisateur.initialiser(applicationContext)
             val dialog = ConnecterDialog(this@MainActivity)
             dialog.show()
-        //    val i = Intent(this@MainActivity, MapActivity::class.java)
-        //    startActivity(i)
         }
         btnInscription.setOnClickListener{
+            // Initialisation ici pour valider l'inscription (unicité du nom, etc.)
+            ModeleUtilisateur.initialiser(applicationContext)
             val dialog = InscriptionDialog(this@MainActivity)
             dialog.show()
         }
     }
 }
-

@@ -1,6 +1,8 @@
 package com.example.zombie_app
 
+import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.os.Bundle
 import android.widget.Button
@@ -9,6 +11,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.scale
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -18,16 +22,23 @@ import org.osmdroid.views.overlay.Marker
 
 class MapActivity : AppCompatActivity(), Observateur {
 
+    private val LOCATION_PERMISSION_REQUEST = 1001
+
     lateinit var map : MapView
     lateinit var demandeButton : Button
     lateinit var voirDemandes : Button
     lateinit var voirChasseurs : Button
+    lateinit var fusedLocationClient: FusedLocationProviderClient
     var offres = Modele.valeur
     var ec = Ecouteur()
     var aideEnable = false
+    var phoneLocation = GeoPoint(45.5017, -73.5673)
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        requestLocationPermission()
 
         // Fix Android 11+
         Configuration.getInstance().userAgentValue = packageName
@@ -47,7 +58,8 @@ class MapActivity : AppCompatActivity(), Observateur {
 
         val controller = map.controller
         controller.setZoom(15.0)
-        controller.setCenter(GeoPoint(45.5017, -73.5673)) // Montréal
+        controller.setCenter(GeoPoint(phoneLocation)) // Montréal
+        // controller.setCenter(GeoPoint(phoneLocation))
 
         for ( i in 0..offres!!.listsOffres.size - 1){
             var offre = offres!!.listsOffres.get(i)
@@ -137,6 +149,46 @@ class MapActivity : AppCompatActivity(), Observateur {
         for ( i in 0..offres!!.listsOffres.size - 1){
             var offre = offres!!.listsOffres.get(i)
             if ( !offre.accompli){ addMarker(offre.position) }
+        }
+    }
+
+    fun requestLocationPermission() {
+        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION),
+                LOCATION_PERMISSION_REQUEST
+            )
+        } else {
+            getUserLocation()
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        if (requestCode == LOCATION_PERMISSION_REQUEST &&
+            grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        ) {
+            getUserLocation()
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun getUserLocation() {
+
+        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+            if (location != null) {
+                val lat = location.latitude
+                val lon = location.longitude
+
+                phoneLocation = GeoPoint(lat, lon)
+                map.controller.setCenter(GeoPoint(phoneLocation))
+            }
         }
     }
 

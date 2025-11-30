@@ -15,7 +15,6 @@ import com.example.zombie_app.OffreActivity
 
 class OffreDialog(@NonNull val parent : MapActivity) : Dialog(parent) {
     lateinit var btnFermer : Button
-    lateinit var btnTue : Button
     lateinit var root : View
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,7 +35,6 @@ class OffreDialog(@NonNull val parent : MapActivity) : Dialog(parent) {
 
         val eod = EcoueteurOffreDialog()
 
-        btnTue.setOnClickListener(eod)
         btnFermer.setOnClickListener(eod)
 
         val offreId = ModeleOffre.offreIdTemp
@@ -55,13 +53,7 @@ class OffreDialog(@NonNull val parent : MapActivity) : Dialog(parent) {
 
     inner class EcoueteurOffreDialog : View.OnClickListener {
         override fun onClick(v: View?) {
-            if (v == btnTue) {
-
                 dismiss()
-            }
-            else {
-                dismiss()
-            }
         }
 
     }

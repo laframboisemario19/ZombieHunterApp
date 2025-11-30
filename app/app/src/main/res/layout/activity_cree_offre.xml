@@ -12,6 +12,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginEnd="5sp"
         android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -21,7 +22,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
-            android:layout_marginEnd="40dp"
+            android:layout_marginEnd="50dp"
             android:text="Creer une offre"
             android:textSize="35sp"
             android:textStyle="bold" />
@@ -30,8 +31,9 @@
             android:id="@+id/btnCree"
             android:layout_width="100dp"
             android:layout_height="wrap_content"
+            android:background="@drawable/blood_button"
             android:text="CRÉÉ"
-            app:fontFamily="@font/ubuntu"/>
+            app:fontFamily="@font/ubuntu" />
     </LinearLayout>
 
     <LinearLayout
@@ -50,8 +52,9 @@
             android:ems="10"
             android:hint="Description"
             android:inputType="text"
-            android:paddingStart="5dp"
-            android:textSize="20sp" />
+            android:paddingStart="10dp"
+            android:textSize="20sp"
+            app:fontFamily="@font/ubuntu" />
 
         <Spinner
             android:id="@+id/spinnerZombie"
@@ -59,7 +62,8 @@
             android:layout_height="0dp"
             android:layout_margin="15dp"
             android:layout_weight="1"
-            android:background="@drawable/spinner_cree_bg" />
+            android:background="@drawable/spinner_cree_bg"
+            app:fontFamily="@font/ubuntu" />
 
         <EditText
             android:id="@+id/champRecompense"
@@ -71,8 +75,9 @@
             android:ems="10"
             android:hint="Récompense"
             android:inputType="text"
-            android:paddingStart="5dp"
-            android:textSize="20sp" />
+            android:paddingStart="10dp"
+            android:textSize="20sp"
+            app:fontFamily="@font/ubuntu" />
 
         <TextView
             android:id="@+id/textImport"
@@ -82,6 +87,7 @@
             android:layout_marginTop="20dp"
             android:layout_marginBottom="10dp"
             android:text="Ajouter une image :"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
         <Button
@@ -90,7 +96,9 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="15dp"
             android:layout_marginBottom="5dp"
-            android:text="Importer" />
+            android:text="IMPORTER"
+            android:textSize="18sp"
+            app:fontFamily="@font/ubuntu" />
 
         <Button
             android:id="@+id/btnPrendrePhoto"
@@ -98,7 +106,9 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="15dp"
             android:layout_marginBottom="10dp"
-            android:text="Prendre une photo" />
+            android:text="PRENDRE UNE PHOTO"
+            android:textSize="18sp"
+            app:fontFamily="@font/ubuntu" />
 
         <ImageView
             android:id="@+id/previewImage"

@@ -100,8 +100,6 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
             aideEnable = true
 
             updateDemandeButtonState()
-
-            Toast.makeText(this, "Cliquez sur la carte pour placer la demande d'aide !", Toast.LENGTH_LONG).show()
         }
 
         voirDemandes.setOnClickListener {
@@ -136,11 +134,11 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         if (!aideEnable) {
             demandeButton.setBackgroundColor(Color.rgb(139, 0, 0))
             demandeButton.setTextColor(Color.WHITE)
-            demandeButton.text = "PLACEMENT ACTIF"
+            demandeButton.text = "AJOUTER"
         } else {
             demandeButton.setBackgroundColor(Color.DKGRAY)
             demandeButton.setTextColor(Color.WHITE)
-            demandeButton.text = "DEMANDER DE L'AIDE"
+            demandeButton.text = "PLACER"
         }
     }
 

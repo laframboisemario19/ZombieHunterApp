@@ -8,59 +8,75 @@
     android:orientation="vertical">
 
     <LinearLayout
-        android:layout_width="300dp"
-        android:layout_height="300dp"
+        android:layout_width="330dp"
+        android:layout_height="400dp"
         android:gravity="center"
         android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="vertical"></LinearLayout>
+            android:layout_weight="2"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/textView2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Connexion" />
+            <TextView
+                android:id="@+id/textView2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="5dp"
+                android:text="Connexion"
+                android:textSize="20sp" />
 
-        <EditText
-            android:id="@+id/champPrenom"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ems="10"
-            android:hint="Entrez votre nom d'utilisateur"
-            android:inputType="text" />
+            <EditText
+                android:id="@+id/champPrenom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="15dp"
+                android:background="@drawable/edit_text_bg"
+                android:ems="10"
+                android:hint="Entrez votre nom d'utilisateur"
+                android:inputType="text"
+                android:padding="20dp"
+                app:fontFamily="@font/ubuntu" />
 
-        <EditText
-            android:id="@+id/champChoisirMotDePasse"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ems="10"
-            android:hint="Entrez votre mot de passe"
-            android:inputType="textPassword" />
+            <EditText
+                android:id="@+id/champChoisirMotDePasse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="15dp"
+                android:background="@drawable/edit_text_bg"
+                android:ems="10"
+                android:hint="Entrez votre mot de passe"
+                android:inputType="textPassword"
+                android:padding="20dp"
+                app:fontFamily="@font/ubuntu" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:gravity="bottom"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <Button
                 android:id="@+id/inscriptionBtn"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Ok" />
+                android:text="CONNEXION"
+                android:textSize="16sp"
+                app:fontFamily="@font/ubuntu" />
 
             <Button
                 android:id="@+id/fermerBtn"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Annuler" />
+                android:text="ANNULER"
+                android:textSize="16sp"
+                app:fontFamily="@font/ubuntu" />
         </LinearLayout>
 
     </LinearLayout>

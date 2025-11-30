@@ -1,9 +1,14 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <solid android:color="#FFFFFF"/>
+    <!-- Fond gris très foncé -->
+    <solid android:color="#1A1A1A"/>
+
+    <!-- Coins arrondis -->
     <corners android:radius="8dp"/>
+
+    <!-- Bordure rouge sombre -->
     <stroke
-        android:width="1dp"
-        android:color="#CCCCCC"/>
+        android:width="2dp"
+        android:color="#660000"/>
 </shape>

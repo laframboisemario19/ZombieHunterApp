@@ -8,73 +8,100 @@
     android:orientation="vertical">
 
     <LinearLayout
-        android:layout_width="300dp"
-        android:layout_height="500dp"
+        android:layout_width="330dp"
+        android:layout_height="600dp"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="5dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="3"
+            android:layout_weight="6"
+            android:gravity="center_horizontal"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/textView2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Inscription" />
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="5dp"
+                android:text="Inscription"
+                android:textSize="20sp" />
 
             <EditText
                 android:id="@+id/champUserName"
-                android:layout_width="match_parent"
+                android:layout_width="300dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:background="@drawable/edit_text_bg"
                 android:ems="10"
                 android:hint="Nom d'utilisateur"
-                android:inputType="text" />
+                android:padding="20dp"
+                app:fontFamily="@font/ubuntu" />
 
             <EditText
                 android:id="@+id/champDateNaissance"
-                android:layout_width="match_parent"
+                android:layout_width="300dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:background="@drawable/edit_text_bg"
                 android:clickable="true"
                 android:focusable="false"
                 android:hint="Date de naissance"
+                android:padding="20dp"
+                app:fontFamily="@font/ubuntu"
                 tools:ignore="MissingConstraints" />
 
             <EditText
                 android:id="@+id/champPhrase"
-                android:layout_width="match_parent"
+                android:layout_width="300dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:background="@drawable/edit_text_bg"
                 android:ems="10"
                 android:hint="Phrase perso"
-                android:inputType="text" />
+                android:inputType="text"
+                android:padding="20dp"
+                app:fontFamily="@font/ubuntu" />
 
             <EditText
                 android:id="@+id/champMotDePasse"
-                android:layout_width="match_parent"
+                android:layout_width="300dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:background="@drawable/edit_text_bg"
                 android:ems="10"
                 android:hint="Mot de passe"
-                android:inputType="textPassword" />
+                android:inputType="textPassword"
+                android:padding="20dp"
+                app:fontFamily="@font/ubuntu" />
 
             <RadioGroup
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="100dp">
 
                 <RadioButton
                     android:id="@+id/chasseurRadio"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp"
                     android:tag="chasseur"
-                    android:text="Chasseur" />
+                    android:text="Chasseur"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:fontFamily="@font/ubuntu"/>
 
                 <RadioButton
                     android:id="@+id/utilisateurRadio"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:tag="utilisateur"
-                    android:text="Utilisateur" />
+                    android:text="Utilisateur"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:fontFamily="@font/ubuntu"/>
             </RadioGroup>
 
         </LinearLayout>
@@ -82,23 +109,29 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_weight="2"
             android:gravity="bottom"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <Button
                 android:id="@+id/inscriptionBtn"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="S'inscrire" />
+                android:text="S'INSCRIRE"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:fontFamily="@font/ubuntu" />
 
             <Button
                 android:id="@+id/fermerBtn"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Annuler" />
+                android:text="ANNULER"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:fontFamily="@font/ubuntu" />
         </LinearLayout>
 
     </LinearLayout>

@@ -94,7 +94,7 @@ object ModeleUtilisateur : SujetUtilisateur{
                 hm["nomUsage"] = utilisateur.nomUsager
                 hm["lattitude"] = lattitude
                 hm["longitude"] = longitude
-                hm["photo"] = utilisateur.photo
+                hm["photo"] = R.drawable.avatar_chasseur
                 hm["phrase_perso"] = utilisateur.phrasePerso
                 hm["nb_pas"] = nb_pas
                 hm["nb_zombie_tue"] = nb_zombie_tue

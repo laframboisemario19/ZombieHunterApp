@@ -74,7 +74,6 @@ class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
                 chasseur = "true"
             }
 
-            // La requete !!
             //var position = ModeleOffre.markerTemp
 
             val queue = Volley.newRequestQueue(parent)
@@ -98,22 +97,6 @@ class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
                 override fun getParams(): MutableMap<String, String> = params
             }
 
-//            val jsonObject = JSONObject().apply {
-//                put("phrase_perso", champPhrase.text.toString())
-//                put("longitude", -73.5673)
-//                put("latitude", 45.5017)
-//                put("date_naissance", dateNaissance.toString())
-//                put("nom_utilisateur", champUserName.text.toString())
-//                put("mot_de_passe", champMotDePasse.text.toString())
-//                put("est_chasseur", chasseurRadio.isChecked) // boolean
-//                put("photo", JSONObject.NULL)
-//            }
-//
-//            val jsonRequest = JsonObjectRequest(
-//                Request.Method.POST, url, jsonObject,
-//                { response -> Log.d("VOLLEY", "Response: $response") },
-//                { error -> Log.e("VOLLEY", "Error: ${error.message}") }
-//            )
 
             queue.add(stringRequest)
 

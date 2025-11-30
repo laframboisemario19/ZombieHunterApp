@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
@@ -17,113 +18,194 @@ import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
-import java.io.File
 import org.osmdroid.views.overlay.Marker
+import java.io.File
 
 class MapActivity : AppCompatActivity(), ObservateurOffres {
 
     private val LOCATION_PERMISSION_REQUEST = 1001
 
-    lateinit var map : MapView
-    lateinit var demandeButton : Button
-    lateinit var voirDemandes : Button
-    lateinit var voirChasseurs : Button
-    lateinit var fusedLocationClient: FusedLocationProviderClient
-    var hmMarker = HashMap<Marker, Int>()
-    var offres = ModeleOffre.valeur
-    var ec = Ecouteur()
-    var aideEnable = false
-    var phoneLocation = GeoPoint(45.5017, -73.5673)
+    // Propriétés de l'interface utilisateur et des données
+    private lateinit var map: MapView
+    private lateinit var demandeButton: Button
+    private lateinit var voirDemandes: Button
+    private lateinit var voirChasseurs: Button
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
 
+    // 💡 OPTIMISATION : Icône de marqueur créée une seule fois
+    private lateinit var demandeMarkerIcon: Drawable
+
+    // Données et état
+    private var hmMarker = HashMap<Marker, Int>()
+    private var aideEnable = false
+    private var phoneLocation = GeoPoint(45.5017, -73.5673) // Position par défaut (Montréal)
+
+    // Écouteur pour les marqueurs
+    private val markerClickListener = MarkerClickListener()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        setupOsmDroidConfig()
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         requestLocationPermission()
 
-        // Fix Android 11+
+        setContentView(R.layout.activity_map)
+
+        initializeViews()
+        setupMapController()
+        setupListeners()
+
+        // 🚀 OPTIMISATION CLÉ : Pré-calculer l'icône coûteuse une seule fois
+        prepareMarkerIcon()
+    }
+
+    // --- Initialisation et configuration ---
+
+    private fun setupOsmDroidConfig() {
+        // Configuration de base pour osmdroid
         Configuration.getInstance().userAgentValue = packageName
         Configuration.getInstance().osmdroidBasePath = File(cacheDir, "osmdroid")
         Configuration.getInstance().osmdroidTileCache = File(cacheDir, "osmdroid/tiles")
-
-        // Charger la config
         Configuration.getInstance().load(this, getSharedPreferences("osmdroid", MODE_PRIVATE))
+    }
 
-        setContentView(R.layout.activity_map)
-
-        map = findViewById<MapView>(R.id.map)
-        map.setTileSource(TileSourceFactory.MAPNIK)
+    private fun initializeViews() {
+        map = findViewById(R.id.map)
         demandeButton = findViewById(R.id.demandeButton)
         voirDemandes = findViewById(R.id.voirDemandeButton)
         voirChasseurs = findViewById(R.id.voirChasseursButton)
+    }
 
-        val controller = map.controller
-        controller.setZoom(15.0)
-        controller.setCenter(GeoPoint(phoneLocation)) // Montréal
-        // controller.setCenter(GeoPoint(phoneLocation))
+    private fun setupMapController() {
+        map.setTileSource(TileSourceFactory.MAPNIK)
+        map.controller.apply {
+            setZoom(15.0)
+            setCenter(phoneLocation)
+        }
+    }
 
+    /**
+     * Crée et stocke l'icône redimensionnée une seule fois pour améliorer la performance.
+     */
+    private fun prepareMarkerIcon() {
+        val originalDrawable = ContextCompat.getDrawable(this, R.drawable.demandes_img)!!
+
+        // Créer Bitmap à partir de Drawable
+        val originalBitmap = createBitmap(originalDrawable.intrinsicWidth, originalDrawable.intrinsicHeight)
+        val canvas = Canvas(originalBitmap)
+        originalDrawable.setBounds(0, 0, canvas.width, canvas.height)
+        originalDrawable.draw(canvas)
+
+        // Redimensionnement
+        val resizedBitmap = originalBitmap.scale(200, 200)
+
+        // Stocker le Drawable redimensionné
+        demandeMarkerIcon = resizedBitmap.toDrawable(resources)
+    }
+
+    private fun setupListeners() {
+        demandeButton.setOnClickListener { aideEnable = true }
+
+        voirDemandes.setOnClickListener {
+            val intent = Intent(this, OffreActivity::class.java)
+            startActivity(intent)
+        }
+
+        voirChasseurs.setOnClickListener {
+            val intent = Intent(this, ChasseurActivity::class.java)
+            startActivity(intent)
+        }
+
+        // Gestion du clic sur la carte (pour créer une nouvelle offre)
         map.overlays.add(object : org.osmdroid.views.overlay.Overlay() {
-           override fun onSingleTapConfirmed(e: android.view.MotionEvent, mapView: org.osmdroid.views.MapView): Boolean {
-
-                if ( aideEnable){
-
-                    val proj = mapView.projection
-                    val geoPoint = proj.fromPixels(e.x.toInt(), e.y.toInt())
-                    val position = MarkerPosition(geoPoint.latitude, geoPoint.longitude)
-
-                    ModeleOffre.markerTemp = position
+            override fun onSingleTapConfirmed(e: android.view.MotionEvent, mapView: MapView): Boolean {
+                if (aideEnable) {
+                    val geoPoint = mapView.projection.fromPixels(e.x.toInt(), e.y.toInt())
+                    ModeleOffre.markerTemp = MarkerPosition(geoPoint.latitude, geoPoint.longitude)
                     aideEnable = false
-                    val i = Intent(this@MapActivity, CreeOffreActivity::class.java)
-                    startActivity(i)
 
+                    val intent = Intent(this@MapActivity, CreeOffreActivity::class.java)
+                    startActivity(intent)
                     return true
                 }
-
                 return false
             }
         })
-
-        demandeButton.setOnClickListener{ aideEnable = true }
-        voirDemandes.setOnClickListener {
-            var i = Intent(this@MapActivity, OffreActivity::class.java)
-            startActivity(i)
-        }
-        voirChasseurs.setOnClickListener {
-            var i = Intent(this@MapActivity, ChasseurActivity::class.java)
-            startActivity(i)
-        }
-
     }
 
-    fun addMarker(position : MarkerPosition) : Marker {
+    // --- Gestion de la localisation (inchangé) ---
+
+    private fun requestLocationPermission() {
+        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST)
+        } else {
+            getUserLocation()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == LOCATION_PERMISSION_REQUEST && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            getUserLocation()
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun getUserLocation() {
+        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+            if (location != null) {
+                phoneLocation = GeoPoint(location.latitude, location.longitude)
+                map.controller.setCenter(phoneLocation)
+            }
+        }
+    }
+
+    // --- Gestion des marqueurs ---
+
+    /**
+     * Ajoute un marqueur à la carte en utilisant l'icône précalculée.
+     * 🚀 Performance améliorée en réutilisant demandeMarkerIcon.
+     */
+    private fun addMarker(position: MarkerPosition): Marker {
         val marker = Marker(map)
 
-        // build icon (tu peux optimiser pour réutiliser le drawable plutôt que recréer à chaque fois)
-        val imgOriginal = ContextCompat.getDrawable(this, R.drawable.demandes_img)!!
-        val bitmap = createBitmap(imgOriginal.intrinsicWidth, imgOriginal.intrinsicHeight)
-        val canvas = Canvas(bitmap)
-        imgOriginal.setBounds(0, 0, canvas.width, canvas.height)
-        imgOriginal.draw(canvas)
-        val resizedBitmap = bitmap.scale(200, 200)
-        val resizedDrawable = resizedBitmap.toDrawable(resources)
-
+        // 💡 UTILISER l'icône précalculée (rapide)
+        marker.icon = demandeMarkerIcon
         marker.position = GeoPoint(position.lattitude, position.longitude)
-        marker.icon = resizedDrawable
-        marker.setOnMarkerClickListener(ec)
+        marker.setOnMarkerClickListener(markerClickListener)
 
         map.overlays.add(marker)
-        map.invalidate()
-
         return marker
     }
 
-    override fun changerListeOffres(nouvelleListe: ListeOffre) {
-        offres = nouvelleListe
+    // --- Cycle de vie et Observateur ---
 
+    override fun onResume() {
+        super.onResume()
+        ModeleOffre.addObsOffre(this)
+
+        // Demander les données existantes immédiatement si disponibles
+        ModeleOffre.valeur?.let { changerListeOffres(it) }
+
+        // Lance la requête pour les données les plus récentes
+        ModeleOffre.initialiser(applicationContext)
+
+        map.onResume() // Pour osmdroid
+    }
+
+    override fun onPause() {
+        super.onPause()
+        ModeleOffre.removeObsOffre(this)
+
+        map.onPause() // Pour osmdroid
+    }
+
+    override fun changerListeOffres(nouvelleListe: ListeOffre) {
         // Toujours exécuter les modifications UI sur le thread principal
         runOnUiThread {
-            // 1) Retirer les anciens markers (sans toucher aux autres overlays comme l'overlay de tap)
-            for (m in hmMarker.keys.toList()) {
+            // 1) Retirer les anciens markers
+            hmMarker.keys.toList().forEach { m ->
                 map.overlays.remove(m)
             }
             hmMarker.clear()
@@ -140,87 +222,25 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
             map.invalidate()
         }
     }
-    override fun onResume() {
-        super.onResume()
-        ModeleOffre.addObsOffre(this)
 
-        // 💡 Ajout pour afficher les données existantes immédiatement
-        ModeleOffre.valeur?.let {
-            changerListeOffres(it)
-        }
+    // Implémentations obligatoires (non utilisées ici)
+    override fun changerOffre(id: Int, nouvelleOffre: Offre) {}
+    override fun ajoutOffre(nouvelleOffre: Offre) {}
 
-        // Lance la requête pour les données les plus récentes
-        ModeleOffre.initialiser(applicationContext)
-    }
+    // --- Classe Interne pour le Clic de Marqueur ---
 
-    override fun onPause() {
-        super.onPause()
-        ModeleOffre.removeObsOffre(this)
-    }
-
-
-    override fun changerOffre(id: Int, nouvelleOffre: Offre) {
-        TODO("Not yet implemented")
-    }
-
-    override fun ajoutOffre(nouvelleOffre: Offre) {
-        TODO("Not yet implemented")
-    }
-
-    fun requestLocationPermission() {
-        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(
-                arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION),
-                LOCATION_PERMISSION_REQUEST
-            )
-        } else {
-            getUserLocation()
-        }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-
-        if (requestCode == LOCATION_PERMISSION_REQUEST &&
-            grantResults.isNotEmpty() &&
-            grantResults[0] == PackageManager.PERMISSION_GRANTED
-        ) {
-            getUserLocation()
-        }
-    }
-
-    @SuppressLint("MissingPermission")
-    fun getUserLocation() {
-
-        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-            if (location != null) {
-                val lat = location.latitude
-                val lon = location.longitude
-
-                phoneLocation = GeoPoint(lat, lon)
-                map.controller.setCenter(GeoPoint(phoneLocation))
-            }
-        }
-    }
-
-    inner class Ecouteur : Marker.OnMarkerClickListener{
+    inner class MarkerClickListener : Marker.OnMarkerClickListener {
         override fun onMarkerClick(marker: Marker?, mapView: MapView?): Boolean {
             marker?.infoWindow = null
-            ModeleOffre.offreIdTemp = hmMarker.get(marker)!!
+
+            // Récupérer l'ID de l'offre à partir du Hashmap
+            val offreId = hmMarker[marker] ?: return false
+            ModeleOffre.offreIdTemp = offreId
 
             val dialog = OffreDialog(this@MapActivity)
             dialog.show()
 
             return true
         }
-
-
-
     }
-
-
 }

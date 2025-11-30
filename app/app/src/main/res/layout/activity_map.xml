@@ -15,12 +15,33 @@
         android:layout_weight="9"
         tools:ignore="MissingClass" />
 
-    <Button
-        android:id="@+id/aiderButton"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:text="Demander de l'aide" />
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/voirDemandeButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Voir les demandes" />
+
+        <Button
+            android:id="@+id/demandeButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Demander de l'aide" />
+
+        <Button
+            android:id="@+id/voirChasseursButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Voir les chasseurs" />
+    </LinearLayout>
 
 
 </LinearLayout>

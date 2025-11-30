@@ -9,6 +9,9 @@
     android:background="@color/backgroundDark"
     tools:context=".MainActivity">
 
+
+
+    <!-- Title -->
     <!-- Title -->
     <TextView
         android:id="@+id/nomApp"

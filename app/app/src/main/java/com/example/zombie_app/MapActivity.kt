@@ -70,7 +70,7 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
 
     private fun initializeViews() {
         map = findViewById(R.id.map)
-        demandeButton = findViewById(R.id.demandeButton)
+        demandeButton = findViewById(R.id.demandeButton)    
         voirDemandes = findViewById(R.id.voirDemandeButton)
         voirChasseurs = findViewById(R.id.voirChasseursButton)
         updateDemandeButtonState()
@@ -78,6 +78,9 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
 
     private fun setupMapController() {
         map.setTileSource(TileSourceFactory.MAPNIK)
+
+        map.setMultiTouchControls(true)
+        map.setBuiltInZoomControls(true)
         map.controller.apply {
             setZoom(15.0)
             setCenter(phoneLocation)

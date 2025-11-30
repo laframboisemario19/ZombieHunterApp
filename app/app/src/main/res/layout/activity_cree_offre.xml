@@ -32,7 +32,7 @@
             android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:background="@drawable/blood_button"
-            android:text="CRÉÉ"
+            android:text="CRÉER"
             app:fontFamily="@font/ubuntu" />
     </LinearLayout>
 

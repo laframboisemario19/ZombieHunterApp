@@ -36,7 +36,7 @@
                 android:layout_margin="15dp"
                 android:background="@drawable/edit_text_bg"
                 android:ems="10"
-                android:hint="Entrez votre nom d'utilisateur"
+                android:hint="Nom d'utilisateur"
                 android:inputType="text"
                 android:padding="20dp"
                 app:fontFamily="@font/ubuntu" />
@@ -48,7 +48,7 @@
                 android:layout_margin="15dp"
                 android:background="@drawable/edit_text_bg"
                 android:ems="10"
-                android:hint="Entrez votre mot de passe"
+                android:hint="Mot de passe"
                 android:inputType="textPassword"
                 android:padding="20dp"
                 app:fontFamily="@font/ubuntu" />

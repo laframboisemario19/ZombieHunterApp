@@ -2,7 +2,9 @@ package com.example.zombie_app
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Bundle
+import android.provider.MediaStore
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -10,7 +12,10 @@ import android.widget.SimpleAdapter
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
@@ -21,6 +26,7 @@ import com.bumptech.glide.Glide
 class OffreActivity : AppCompatActivity() , Observateur {
     lateinit var liste : ListView
     var lanceur: ActivityResultLauncher<Intent>? = null
+    var mImageView: ImageView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,15 +46,16 @@ class OffreActivity : AppCompatActivity() , Observateur {
             builder.setTitle("Confirmez que la tâche est accomplie")
             builder.setMessage("Veuillez prendre une photo, une fois confirmé, vous allez recevoir la recompense suivant: ${recomp.toString()}")
 
-            builder.setPositiveButton("Terminé") { dialog, which ->
-
-                Toast.makeText(this, "Cette offre est terminée", Toast.LENGTH_SHORT).show()
+            builder.setPositiveButton("Prendre Photo") { dialog, which ->
+                val i = Intent ( MediaStore.ACTION_IMAGE_CAPTURE)
+                lanceur?.launch(i)
             }
             builder.setNegativeButton("Annuler") { dialog, which ->
             }
             val dialog = builder.create()
             dialog.show()
         }
+        lanceur = registerForActivityResult(ActivityResultContracts.StartActivityForResult(), CallBackPhoto())
 
         var v = Modele.listeOffreAdapter
         val adapter = monAdapter(this,
@@ -58,6 +65,15 @@ class OffreActivity : AppCompatActivity() , Observateur {
             intArrayOf(R.id.offre_accompli,R.id.offre_date, R.id.nombre_zombies ,
                 R.id.offre_description,R.id.offre_recompense, R.id.offre_longitude, R.id.offre_latitude))
         liste.adapter = adapter
+    }
+
+    inner class CallBackPhoto : ActivityResultCallback<ActivityResult> {
+        override fun onActivityResult(result: ActivityResult) {
+            val extra = result.data!!.extras
+            val bitmap: Bitmap = extra!!.get("data") as Bitmap
+            mImageView?.setImageBitmap(bitmap)
+            Toast.makeText(applicationContext, "Cette offre est terminée", Toast.LENGTH_SHORT).show()
+        }
     }
 
     inner class monAdapter(context :Context,

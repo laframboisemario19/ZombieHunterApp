@@ -4,7 +4,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.provider.MediaStore
+import android.util.Log
 import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -18,6 +20,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.android.volley.Request
+import com.android.volley.Request.Method
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.StringRequest
+import com.android.volley.toolbox.Volley
+import org.json.JSONObject
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 class CreeOffreActivity : AppCompatActivity() {
 
@@ -32,7 +42,9 @@ class CreeOffreActivity : AppCompatActivity() {
     var listeNbrZombie = ArrayList<String>()
     var lanceur: ActivityResultLauncher<Intent>? = null
 
-
+    var url = "http://159.203.33.230/api.php"
+    var nbrZombieChoisi : String = "0"
+    var date : LocalDateTime = LocalDateTime.now()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,7 +70,7 @@ class CreeOffreActivity : AppCompatActivity() {
         listeNbrZombie.add("2")
         listeNbrZombie.add("3")
         listeNbrZombie.add("4")
-        listeNbrZombie.add("5 et plus")
+        listeNbrZombie.add("5")
 
         val adapterNbrZombie = ArrayAdapter(this, android.R.layout.simple_list_item_1, listeNbrZombie)
         spinnerZombie.adapter = adapterNbrZombie
@@ -82,10 +94,40 @@ class CreeOffreActivity : AppCompatActivity() {
 
     }
 
-    inner class Ecouteur : View.OnClickListener {
+    inner class Ecouteur : View.OnClickListener, AdapterView.OnItemSelectedListener {
         override fun onClick(v: View?) {
             if ( v == btnCree) {
+
                 var position = Modele.markerTemp
+
+                val queue = Volley.newRequestQueue(this@CreeOffreActivity)
+
+                val jsonObject = JSONObject().apply {
+
+                    put("date_creation", date)
+                    put("description", champDescription.text.toString())
+                    put("longitude", position.longitude)
+                    put("latitude", position.lattitude)
+                    put("recompense", champRecompense.text.toString())
+                    put("nombre_zombie", nbrZombieChoisi.toInt())
+                    put("accompli", "f")
+                    put("image", null)
+                }
+
+                val jsonRequest = JsonObjectRequest (
+                    Request.Method.POST, url, jsonObject,
+                    { response ->
+                        Log.d("VOLLEY", "Response: $response")
+                    },
+                    { error ->
+                        Log.e("VOLLEY", "Error: ${error.message}")
+                    }
+                )
+
+                queue.add(jsonRequest)
+
+                finish()
+
             }
             else if (v == btnImporter) {
 
@@ -93,6 +135,21 @@ class CreeOffreActivity : AppCompatActivity() {
             else if (v == btnPrendrePhoto) {
                 lanceur?.launch(Intent (MediaStore.ACTION_IMAGE_CAPTURE))
             }
+
+
+        }
+
+        override fun onItemSelected(
+            parent: AdapterView<*>?,
+            view: View?,
+            position: Int,
+            id: Long
+        ) {
+            nbrZombieChoisi = spinnerZombie.selectedItem.toString()
+        }
+
+        override fun onNothingSelected(parent: AdapterView<*>?) {
+            TODO("Not yet implemented")
         }
 
     }

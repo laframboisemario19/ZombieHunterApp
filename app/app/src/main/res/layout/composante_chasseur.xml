@@ -71,7 +71,8 @@
                             android:layout_height="wrap_content"
                             android:text="100 push ups a day, keep the zombies away. "
                             android:textSize="12sp"
-                            android:textStyle="italic" />
+                            android:textStyle="italic"
+                            app:fontFamily="@font/ubuntu"/>
 
                         <RatingBar
                             android:id="@+id/chasseur_cote"
@@ -93,7 +94,8 @@
                                 android:layout_weight="1"
                                 android:gravity="center"
                                 android:text="position"
-                                android:textSize="10sp" />
+                                android:textSize="10sp"
+                                app:fontFamily="@font/ubuntu"/>
 
                             <TextView
                                 android:id="@+id/chasseur_lattitude"
@@ -102,7 +104,8 @@
                                 android:layout_weight="1"
                                 android:gravity="center"
                                 android:text="45.5017 "
-                                android:textSize="10sp" />
+                                android:textSize="10sp"
+                                app:fontFamily="@font/ubuntu"/>
 
                             <TextView
                                 android:id="@+id/chasseur_longitude"
@@ -111,7 +114,8 @@
                                 android:layout_weight="1"
                                 android:gravity="center"
                                 android:text="-73.5673"
-                                android:textSize="10sp" />
+                                android:textSize="10sp"
+                                app:fontFamily="@font/ubuntu"/>
 
                         </LinearLayout>
 
@@ -130,15 +134,9 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:text="zombies tués : 2000"
-                            android:textSize="10sp" />
+                            android:textSize="10sp"
+                            app:fontFamily="@font/ubuntu"/>
 
-                        <TextView
-                            android:id="@+id/chasseur_nb_pas"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="nombre de pas :  125 000 "
-                            android:textSize="10sp" />
                     </LinearLayout>
                 </LinearLayout>
 

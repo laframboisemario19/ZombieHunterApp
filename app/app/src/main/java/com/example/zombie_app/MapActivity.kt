@@ -62,13 +62,6 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         controller.setCenter(GeoPoint(phoneLocation)) // Montréal
         // controller.setCenter(GeoPoint(phoneLocation))
 
-        for ( i in 0..offres!!.listsOffres.size - 1){
-            var offre = offres!!.listsOffres.values.elementAt(i)
-            if ( !offre.accompli){
-                hmMarker.put(addMarker(offre.position), offre.id)
-            }
-        }
-
         map.overlays.add(object : org.osmdroid.views.overlay.Overlay() {
            override fun onSingleTapConfirmed(e: android.view.MotionEvent, mapView: org.osmdroid.views.MapView): Boolean {
 
@@ -102,9 +95,10 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
 
     }
 
-    fun addMarker(position : MarkerPosition) : Marker{
-        var marker = Marker(map)
+    fun addMarker(position : MarkerPosition) : Marker {
+        val marker = Marker(map)
 
+        // build icon (tu peux optimiser pour réutiliser le drawable plutôt que recréer à chaque fois)
         val imgOriginal = ContextCompat.getDrawable(this, R.drawable.demandes_img)!!
         val bitmap = createBitmap(imgOriginal.intrinsicWidth, imgOriginal.intrinsicHeight)
         val canvas = Canvas(bitmap)
@@ -115,23 +109,55 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
 
         marker.position = GeoPoint(position.lattitude, position.longitude)
         marker.icon = resizedDrawable
+        marker.setOnMarkerClickListener(ec)
+
         map.overlays.add(marker)
         map.invalidate()
 
-        marker.setOnMarkerClickListener(ec)
-
         return marker
-
     }
 
     override fun changerListeOffres(nouvelleListe: ListeOffre) {
         offres = nouvelleListe
 
-        for ( i in 0..offres!!.listsOffres.size - 1){
-            var offre = offres!!.listsOffres.values.elementAt(i)
-            if ( !offre.accompli){ addMarker(offre.position) }
+        // Toujours exécuter les modifications UI sur le thread principal
+        runOnUiThread {
+            // 1) Retirer les anciens markers (sans toucher aux autres overlays comme l'overlay de tap)
+            for (m in hmMarker.keys.toList()) {
+                map.overlays.remove(m)
+            }
+            hmMarker.clear()
+
+            // 2) Ajouter les nouveaux markers et reconstruire la map hmMarker
+            nouvelleListe.listsOffres.values.forEach { offre ->
+                if (!offre.accompli) {
+                    val marker = addMarker(offre.position)
+                    hmMarker[marker] = offre.id
+                }
+            }
+
+            // 3) Forcer le redraw
+            map.invalidate()
         }
     }
+    override fun onResume() {
+        super.onResume()
+        ModeleOffre.addObsOffre(this)
+
+        // 💡 Ajout pour afficher les données existantes immédiatement
+        ModeleOffre.valeur?.let {
+            changerListeOffres(it)
+        }
+
+        // Lance la requête pour les données les plus récentes
+        ModeleOffre.initialiser(applicationContext)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        ModeleOffre.removeObsOffre(this)
+    }
+
 
     override fun changerOffre(id: Int, nouvelleOffre: Offre) {
         TODO("Not yet implemented")

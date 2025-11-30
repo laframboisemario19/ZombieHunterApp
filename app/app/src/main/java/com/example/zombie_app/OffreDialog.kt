@@ -18,8 +18,6 @@ class OffreDialog(@NonNull val parent : MapActivity) : Dialog(parent) {
     lateinit var btnTue : Button
     lateinit var root : View
 
-
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 

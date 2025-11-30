@@ -9,7 +9,7 @@ import com.android.volley.toolbox.Volley
 object ModeleOffre : SujetOffre {
     var valeur : ListeOffre? = null
     lateinit var listeOffreAdapter : ArrayList<HashMap<String,Any>>
-    var obs : ObservateurOffres? = null
+    private val observateurs: ArrayList<ObservateurOffres> = ArrayList()
     var queue : RequestQueue? = null
     var markerTemp = MarkerPosition(0.0, 0.0)
     var offreIdTemp = 0
@@ -26,6 +26,9 @@ object ModeleOffre : SujetOffre {
                 for (i in 0 until response.length()) {
                     val obj = response.getJSONObject(i)
 
+                    val lat = obj.optDouble("latitude", 0.0)
+                    val lon = obj.optDouble("longitude", 0.0)
+
                     val offre = Offre(
                         id = obj.getInt("id"),
                         accompli = obj.getString("accompli") == "t", // true if "t"
@@ -34,7 +37,7 @@ object ModeleOffre : SujetOffre {
                         description = obj.getString("description"),
                         photo = obj.getString("photo"),
                         recompense = obj.getString("recompense"),
-                        position = MarkerPosition(obj.getDouble("latitude"),obj.getDouble("longitude")),
+                        position = MarkerPosition(lat, lon),
                     )
                     liste.listsOffres.put(offre.id, offre)
                 }
@@ -81,16 +84,18 @@ object ModeleOffre : SujetOffre {
     }
 
     override fun addObsOffre(o: ObservateurOffres) {
-        this.obs = o
+        if (!observateurs.contains(o)) {
+            observateurs.add(o)
+        }
     }
 
     override fun removeObsOffre(o: ObservateurOffres) {
-        this.obs = null
+        observateurs.remove(o)
     }
 
     override fun avertirObservateurs(valeur : ListeOffre) {
         listeOffreAdapter = listeOffreToAdapter(valeur)
-        obs?.changerListeOffres(valeur)
+        observateurs.forEach { it.changerListeOffres(valeur) }
     }
 
 }

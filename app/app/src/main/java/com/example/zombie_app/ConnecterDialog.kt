@@ -36,7 +36,7 @@ class ConnecterDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
                 return@setOnClickListener
             }
 
-            val utilisateurTrouve = liste.listsUtilisateur.find {
+            val utilisateurTrouve = liste.listsUtilisateur.values.find {
                 it.nomUsager == enteredUsername && it.motDePasse == enteredPassword
             }
 

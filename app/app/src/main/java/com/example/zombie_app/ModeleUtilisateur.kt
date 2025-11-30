@@ -31,7 +31,7 @@ object ModeleUtilisateur : SujetUtilisateur{
                     if ( obj.getString("est_chasseur").equals("t")){
                         utilisateur = Chasseur(
                             id = obj.getInt("id"),
-                            position = MarkerPosition(obj.getDouble("lattitude"), obj.getDouble("longitude")),
+                            position = MarkerPosition(obj.getDouble("latitude"), obj.getDouble("longitude")),
                             nomUsager = obj.getString("nom_utilisateur"),
                             motDePasse = obj.getString("mot_de_passe"),
                             photo = obj.getString("photo"),
@@ -40,13 +40,14 @@ object ModeleUtilisateur : SujetUtilisateur{
                             phrasePerso = obj.getString("phrase_perso"),
                             nb_pas = obj.getInt("nombre_pas"),
                             nb_zombie_tue = obj.getInt("nombre_zombie_tue"),
-                            cote = obj.getDouble("rating")
+                            cote = 5.0
+                            // cote = obj.getDouble("rating")
                         )
                     }
                     else{
                         utilisateur = Demandeur(
                             id = obj.getInt("id"),
-                            position = MarkerPosition(obj.getDouble("lattitude"), obj.getDouble("longitude")),
+                            position = MarkerPosition(obj.getDouble("latitude"), obj.getDouble("longitude")),
                             nomUsager = obj.getString("nom_utilisateur"),
                             motDePasse = obj.getString("mot_de_passe"),
                             photo = obj.getString("photo"),
@@ -78,24 +79,27 @@ object ModeleUtilisateur : SujetUtilisateur{
         if (liste == null) return data
 
         liste.listsUtilisateur.values.forEach { utilisateur ->
-            val hm = HashMap<String, Any>()
+            if ( utilisateur is Chasseur ) {
+                val hm = HashMap<String, Any>()
 
-            //"2025-11-29 18:38:50..." -> "2025-11-29"
-            val lattitude = utilisateur.position.lattitude.toString()
-            val longitude = utilisateur.position.longitude.toString()
-            val nb_pas = "nombre de pas : " + (utilisateur as Chasseur).nb_pas.toString()
-            val nb_zombie_tue = "zombies tués : " + (utilisateur as Chasseur).nb_zombie_tue.toString()
+                //"2025-11-29 18:38:50..." -> "2025-11-29"
+                val lattitude = utilisateur.position.lattitude.toString()
+                val longitude = utilisateur.position.longitude.toString()
+                val nb_pas = "nombre de pas : " + (utilisateur as Chasseur).nb_pas.toString()
+                val nb_zombie_tue =
+                    "zombies tués : " + (utilisateur as Chasseur).nb_zombie_tue.toString()
 
-            hm["nomUsage"] = utilisateur.nomUsager
-            hm["lattitude"] = lattitude
-            hm["longitude"] = longitude
-            hm["photo"] = utilisateur.photo
-            hm["phrase_perso"] = utilisateur.phrasePerso
-            hm["nb_pas"] = nb_pas
-            hm["nb_zombie_tue"] = nb_zombie_tue
-            hm["cote"] = (utilisateur as Chasseur).cote
+                hm["nomUsage"] = utilisateur.nomUsager
+                hm["lattitude"] = lattitude
+                hm["longitude"] = longitude
+                hm["photo"] = utilisateur.photo
+                hm["phrase_perso"] = utilisateur.phrasePerso
+                hm["nb_pas"] = nb_pas
+                hm["nb_zombie_tue"] = nb_zombie_tue
+                hm["cote"] = (utilisateur as Chasseur).cote
 
-            data.add(hm)
+                data.add(hm)
+            }
         }
         return data
     }

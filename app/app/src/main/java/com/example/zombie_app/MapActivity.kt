@@ -48,6 +48,8 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         requestLocationPermission()
 
+        ModeleOffre.fusedLocationClient = fusedLocationClient
+
         setContentView(R.layout.activity_map)
 
         initializeViews()
@@ -187,6 +189,9 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
 
         ModeleOffre.valeur?.let { changerListeOffres(it) }
         ModeleOffre.initialiser(applicationContext)
+
+        val serviceIntent = Intent(this, CapteurService::class.java)
+        startService(serviceIntent)
 
         map.onResume()
     }

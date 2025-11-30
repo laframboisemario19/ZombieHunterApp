@@ -43,7 +43,7 @@ class OffreDialog(@NonNull val parent : MapActivity) : Dialog(parent) {
         txtDescription.text = offre?.description
         offreAccompli.text = if (offre!!.accompli) "Accompli" else "À faire"
         offreDate.text = offre?.date?.substringBefore(" ") ?: ""
-        nombreZombies.text = offre?.nbZombies.toString()
+        nombreZombies.text = offre?.nbZombies.toString() + " zombies"
         txtRecompense.text = offre?.recompense
         txtLongitude.text = String.format("%.5f", offre.position.longitude)
         txtLatitude.text = String.format("%.5f", offre.position.lattitude)

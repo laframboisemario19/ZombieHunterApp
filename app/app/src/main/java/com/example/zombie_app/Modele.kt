@@ -34,17 +34,14 @@ object Modele : Sujet {
                         recompense = obj.getString("recompense"),
                         position = MarkerPosition(obj.getDouble("latitude"),obj.getDouble("longitude")),
                     )
-
-                    liste.listsOffres?.add(offre)
+                    liste.listsOffres.add(offre)
                 }
-
                 updateValeur(liste)
             },
             { error ->
                 error.printStackTrace()
             }
         )
-
         queue?.add(jsonArrayRequest)
     }
 
@@ -62,31 +59,20 @@ object Modele : Sujet {
 
             //"2025-11-29 18:38:50..." -> "2025-11-29"
             val dateAff = offre.date.substringBefore(" ") ?: ""
-
             val nb = offre.nbZombies ?: 0
             val nbAff = if (nb <= 1) "$nb Zombie" else "$nb Zombies"
-
             val accompliAff = if (offre.accompli) "Accompli" else "À faire"
-            val descAff = offre.description ?: ""
+            val latAff = String.format("%.5f", offre.position.lattitude)
+            val lonAff = String.format("%.5f", offre.position.longitude)
 
-
-            // 7) position -> formatage nombre avec 5 décimales
-            val lat = offre.position.lattitude ?: 0.0
-            val lon = offre.position.longitude ?: 0.0
-            val latAff = String.format("%.5f", lat)
-            val lonAff = String.format("%.5f", lon)
-
-            // Remplir la HashMap avec les clés que tu utilises dans from = arrayOf(...)
             hm["accompli"] = accompliAff
             hm["date"] = dateAff
             hm["nbZombies"] = nbAff
-            hm["description"] = descAff
+            hm["description"] = offre.description
             hm["recompense"] = offre.recompense
-            // attention : tu utilises "lattitude" dans ton mapping, je conserve pour compatibilité
             hm["lattitude"] = latAff
             hm["longitude"] = lonAff
             hm["photo"] = offre.photo
-
             data.add(hm)
         }
         return data
@@ -102,7 +88,7 @@ object Modele : Sujet {
 
     override fun avertirObservateurs(valeur : ListeOffre) {
         listeOffreAdapter = listeOffreToAdapter(valeur)
-        obs?.changement(valeur)
+        obs!!.changement(valeur)
     }
 
 }

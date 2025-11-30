@@ -60,7 +60,7 @@ class OffreActivity : AppCompatActivity() , Observateur {
     override fun onStart() {
         super.onStart()
         Modele.addObs(this)
-//        Modele.initialiser(this)
+        //Modele.initialiser(this)
     }
 
     override fun onStop() {

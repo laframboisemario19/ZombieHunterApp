@@ -6,7 +6,6 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.provider.MediaStore
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.SimpleAdapter
 import android.widget.TextView
@@ -23,7 +22,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 
-class OffreActivity : AppCompatActivity() , Observateur {
+class OffreActivity : AppCompatActivity() , ObservateurOffres {
     lateinit var liste : ListView
     var lanceur: ActivityResultLauncher<Intent>? = null
     var mImageView: ImageView? = null
@@ -59,7 +58,7 @@ class OffreActivity : AppCompatActivity() , Observateur {
         }
         lanceur = registerForActivityResult(ActivityResultContracts.StartActivityForResult(), CallBackPhoto())
 
-        var v = Modele.listeOffreAdapter
+        var v = ModeleOffre.listeOffreAdapter
         val adapter = monAdapter(this,
             v,
             R.layout.composante_offre,
@@ -91,7 +90,7 @@ class OffreActivity : AppCompatActivity() , Observateur {
 
     override fun onStart() {
         super.onStart()
-        Modele.addObs(this)
+        ModeleOffre.addObsOffre(this)
         //Modele.initialiser(this)
     }
 
@@ -99,8 +98,8 @@ class OffreActivity : AppCompatActivity() , Observateur {
         super.onStop()
     }
 
-    override fun changement(nouvelleValeur: ListeOffre) {
-        var v = Modele.listeOffreAdapter
+    override fun changerListeOffres(nouvelleListe: ListeOffre) {
+        var v = ModeleOffre.listeOffreAdapter
         val adapter = monAdapter(this,
             v,
             R.layout.composante_offre,
@@ -108,5 +107,13 @@ class OffreActivity : AppCompatActivity() , Observateur {
             intArrayOf(R.id.offre_accompli,R.id.offre_date, R.id.nombre_zombies ,
                 R.id.offre_description,R.id.offre_recompense, R.id.offre_longitude, R.id.offre_latitude))
         liste.adapter = adapter
+    }
+
+    override fun changerOffre(id: Int, nouvelleOffre: Offre) {
+        TODO("Not yet implemented")
+    }
+
+    override fun ajoutOffre(nouvelleOffre: Offre) {
+        TODO("Not yet implemented")
     }
 }

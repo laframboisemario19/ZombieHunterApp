@@ -22,7 +22,7 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        Modele.initialiser(applicationContext)
+        ModeleOffre.initialiser(applicationContext)
         btnConnecter = findViewById(R.id.btnConnecter)
         btnInscription = findViewById(R.id.btnInscription)
 

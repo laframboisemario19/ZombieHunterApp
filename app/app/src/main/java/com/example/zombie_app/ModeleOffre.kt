@@ -6,10 +6,10 @@ import com.android.volley.RequestQueue
 import com.android.volley.toolbox.JsonArrayRequest
 import com.android.volley.toolbox.Volley
 
-object Modele : Sujet {
+object ModeleOffre : SujetOffre {
     var valeur : ListeOffre? = null
     lateinit var listeOffreAdapter : ArrayList<HashMap<String,Any>>
-    var obs : Observateur? = null
+    var obs : ObservateurOffres? = null
     var queue : RequestQueue? = null
     var markerTemp = MarkerPosition(0.0, 0.0)
 
@@ -78,17 +78,17 @@ object Modele : Sujet {
         return data
     }
 
-    override fun addObs(o: Observateur) {
+    override fun addObsOffre(o: ObservateurOffres) {
         this.obs = o
     }
 
-    override fun removeObs(o: Observateur) {
+    override fun removeObsOffre(o: ObservateurOffres) {
         this.obs = null
     }
 
     override fun avertirObservateurs(valeur : ListeOffre) {
         listeOffreAdapter = listeOffreToAdapter(valeur)
-        obs?.changement(valeur)
+        obs?.changerListeOffres(valeur)
     }
 
 }

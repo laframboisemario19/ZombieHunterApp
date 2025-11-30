@@ -21,12 +21,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.android.volley.Request
-import com.android.volley.Request.Method
 import com.android.volley.toolbox.JsonObjectRequest
-import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
 import org.json.JSONObject
-import java.time.LocalDate
 import java.time.LocalDateTime
 
 class CreeOffreActivity : AppCompatActivity() {
@@ -98,7 +95,7 @@ class CreeOffreActivity : AppCompatActivity() {
         override fun onClick(v: View?) {
             if ( v == btnCree) {
 
-                var position = Modele.markerTemp
+                var position = ModeleOffre.markerTemp
 
                 val queue = Volley.newRequestQueue(this@CreeOffreActivity)
 

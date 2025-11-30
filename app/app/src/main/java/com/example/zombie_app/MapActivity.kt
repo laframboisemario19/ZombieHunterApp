@@ -20,7 +20,7 @@ import org.osmdroid.views.MapView
 import java.io.File
 import org.osmdroid.views.overlay.Marker
 
-class MapActivity : AppCompatActivity(), Observateur {
+class MapActivity : AppCompatActivity(), ObservateurOffres {
 
     private val LOCATION_PERMISSION_REQUEST = 1001
 
@@ -29,7 +29,7 @@ class MapActivity : AppCompatActivity(), Observateur {
     lateinit var voirDemandes : Button
     lateinit var voirChasseurs : Button
     lateinit var fusedLocationClient: FusedLocationProviderClient
-    var offres = Modele.valeur
+    var offres = ModeleOffre.valeur
     var ec = Ecouteur()
     var aideEnable = false
     var phoneLocation = GeoPoint(45.5017, -73.5673)
@@ -75,7 +75,7 @@ class MapActivity : AppCompatActivity(), Observateur {
                     val geoPoint = proj.fromPixels(e.x.toInt(), e.y.toInt())
                     val position = MarkerPosition(geoPoint.latitude, geoPoint.longitude)
 
-                    Modele.markerTemp = position
+                    ModeleOffre.markerTemp = position
                     aideEnable = false
                     val i = Intent(this@MapActivity, CreeOffreActivity::class.java)
                     startActivity(i)
@@ -143,13 +143,21 @@ class MapActivity : AppCompatActivity(), Observateur {
 
     }
 
-    override fun changement(nouvelleValeur: ListeOffre) {
-        offres = nouvelleValeur
+    override fun changerListeOffres(nouvelleListe: ListeOffre) {
+        offres = nouvelleListe
 
         for ( i in 0..offres!!.listsOffres.size - 1){
             var offre = offres!!.listsOffres.get(i)
             if ( !offre.accompli){ addMarker(offre.position) }
         }
+    }
+
+    override fun changerOffre(id: Int, nouvelleOffre: Offre) {
+        TODO("Not yet implemented")
+    }
+
+    override fun ajoutOffre(nouvelleOffre: Offre) {
+        TODO("Not yet implemented")
     }
 
     fun requestLocationPermission() {

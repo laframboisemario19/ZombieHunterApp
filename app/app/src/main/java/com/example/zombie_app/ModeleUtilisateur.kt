@@ -15,6 +15,7 @@ object ModeleUtilisateur : SujetUtilisateur{
     private val observateurs: ArrayList<ObservateurUtilisateurs> = ArrayList()
     var queue : RequestQueue? = null
     var phonePosition = GeoPoint(45.5017, -73.5673)
+    var joueurId = 0
 
     fun initialiser(contexte : Context) {
         val url = "http://159.203.33.230/api_utilisateur.php"
@@ -105,7 +106,6 @@ object ModeleUtilisateur : SujetUtilisateur{
         }
         return data
     }
-
 
     override fun addObsUtilisateur(o: ObservateurUtilisateurs) {
         if (!observateurs.contains(o)) {

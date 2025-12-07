@@ -46,6 +46,7 @@ class ConnecterDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
                     val success = response.optBoolean("success", false)
                     if (success) {
                         val userData = response.optJSONObject("user")
+                        ModeleUtilisateur.joueurId = userData.getInt("id")
                         val i = Intent(parent, MapActivity::class.java)
                         parent.startActivity(i)
 

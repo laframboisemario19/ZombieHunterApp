@@ -23,6 +23,11 @@ import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 
 import android.util.Base64
+import android.util.Log
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.Volley
+import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
 class OffreActivity : AppCompatActivity() , ObservateurOffres {
@@ -87,16 +92,23 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
 
             val photoBase64 = bitmapToString(bitmap)
 
-            val offre =  ModeleOffre.valeur?.listsOffres?.values?.elementAt(clickedPosition!!)
+            val itemData = dataList.getOrNull(clickedPosition ?: return)
+
+            val offreId = itemData?.get("id") as? Int
+
+            if (offreId == null) {
+                Toast.makeText(applicationContext, "Erreur: ID de l'offre introuvable dans la liste.", Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            val offre = ModeleOffre.valeur?.listsOffres?.get(offreId)
 
             if (offre != null){
 
                 ModeleOffre.updateAccompli(offre.id, photoBase64)
 
-
-                Toast.makeText(applicationContext, "Mise à jour de l'offre en cours...", Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(applicationContext, "Erreur: Offre introuvable.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(applicationContext, "Erreur: Offre ID $offreId introuvable dans le modèle.", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -117,6 +129,47 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
 
         }
     }
+
+//    fun updateNbZombiesTues(nbZombiesTues: Int) {
+//        val url = "http://159.203.33.230/api_utilisateur.php"
+//
+//        val utilisateur = ModeleUtilisateur.valeur?.listsUtilisateur?.get(ModeleUtilisateur.joueurId)
+//
+//        if (utilisateur !is Chasseur) {
+//            Log.e("ZOMBIE_UPDATE", "Utilisateur non trouvé ou n'est pas un Chasseur (ID: $ModeleUtilisateur.joueurId). Mise à jour annulée.")
+//            return
+//        }
+//
+//        val nouveauTotalZombies = utilisateur.nb_zombie_tue + nbZombiesTues
+//
+//        val jsonBody = JSONObject().apply {
+//            put("score", true)
+//            put("id", ModeleUtilisateur.joueurId)
+//            put("nombre_zombie_tue", nouveauTotalZombies)
+//        }
+//
+//        val request = JsonObjectRequest(
+//            Request.Method.POST,
+//            url,
+//            jsonBody,
+//            { response ->Log.d("VOLLEY", "Response: $response")
+//                val success = response.optBoolean("success", false)
+//                if (success) {
+//                    val message = response.optString("message", "Succès !")
+//
+//                } else {
+//                    val message = response.optString("message", "Erreur d'authentification inconnue")
+//
+//                }
+//            },
+//            { error ->Log.e("VOLLEY", "Error: ${error.message}")
+//
+//            }
+//        )
+//
+//        ModeleUtilisateur.queue?.add(request)
+//
+//    }
 
     override fun onStart() {
         super.onStart()

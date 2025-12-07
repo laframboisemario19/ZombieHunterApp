@@ -79,20 +79,23 @@ object ModeleOffre : SujetOffre {
         }
 
         val putRequest = object : JsonObjectRequest(
-            Method.PUT,
+            Method.POST,
             url,
             putData,
             Response.Listener { response ->
-                Log.d("PUT_SUCCESS", response.toString())
+                Log.d("PUT_SUCCESS", "Offre $id mise à jour avec succès : $response")
 
                 val offreAModifier = valeur?.listsOffres?.get(id)
                 if (offreAModifier != null) {
                     offreAModifier.accompli = true
+
                     valeur?.let { updateValeur(it) }
                 }
             },
             Response.ErrorListener { error ->
-                Log.e("PUT_ERROR", error.toString())
+                Log.e("PUT_ERROR", "Erreur PUT pour l'offre $id: ${error.message}")
+                val errorBody = error.networkResponse?.data?.let { String(it) } ?: "Aucune donnée de réponse."
+                Log.e("PUT_ERROR_DETAILS", errorBody)
             }
         ) {
             @Throws(AuthFailureError::class)
@@ -102,7 +105,6 @@ object ModeleOffre : SujetOffre {
                 return headers
             }
         }
-
         queue?.add(putRequest)
     }
 
@@ -110,11 +112,11 @@ object ModeleOffre : SujetOffre {
         val data = ArrayList<HashMap<String, Any>>()
         if (liste == null) return data
 
-        val offresTriees = liste.listsOffres.values.sortedWith(
+        val offresTrieesLocales = liste.listsOffres.values.sortedWith(
             compareBy { it.accompli }
         )
 
-        offresTriees.forEach { offre ->
+        offresTrieesLocales.forEach { offre ->
             val hm = HashMap<String, Any>()
 
             val dateAff = offre.date.substringBefore(" ") ?: ""
@@ -123,6 +125,8 @@ object ModeleOffre : SujetOffre {
             val accompliAff = if (offre.accompli) "Accompli" else "À faire"
             val latAff = String.format("%.5f", offre.position.lattitude)
             val lonAff = String.format("%.5f", offre.position.longitude)
+
+            hm["id"] = offre.id
 
             hm["accompli"] = accompliAff
             hm["date"] = dateAff

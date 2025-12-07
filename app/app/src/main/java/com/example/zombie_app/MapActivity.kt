@@ -70,7 +70,7 @@ class MapActivity : AppCompatActivity(), ObservateurOffres {
 
     private fun initializeViews() {
         map = findViewById(R.id.map)
-        demandeButton = findViewById(R.id.demandeButton)    
+        demandeButton = findViewById(R.id.demandeButton)
         voirDemandes = findViewById(R.id.voirDemandeButton)
         voirChasseurs = findViewById(R.id.voirChasseursButton)
         updateDemandeButtonState()

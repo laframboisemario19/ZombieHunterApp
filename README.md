@@ -1,6 +1,6 @@
 # ZombieHunterApp — Réseau Survivance
 
-Application mobile Android développée en 24h lors du hackathon AMC 2025.
+Application mobile Android développée en 24h lors du hackathon AMC ApplETS 2025.
 
 L'application met en relation des **chasseurs de zombies** et des **demandeurs** dans une ville post-apocalyptique. Les demandeurs publient des missions géolocalisées (offres), les chasseurs les acceptent, complètent la tâche sur le terrain et soumettent une photo comme preuve.
 
@@ -73,4 +73,4 @@ L'URL du backend est définie dans les modèles (`ModeleOffre`, `ModeleUtilisate
 
 ## Équipe
 
-Développé en 24h par Mario Laframboise, Julien, Guillaume et Eduardo — AMC Hackathon 2025.
+Développé en 24h par Mario Laframboise, Julien Lamontagne, Guillaume Foisy, Laurent Dumesnil et Eduardo Torres — AMC ApplETS Hackathon 2025.

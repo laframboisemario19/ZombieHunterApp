@@ -3,7 +3,6 @@ package com.example.zombie_app
 import android.app.DatePickerDialog
 import android.app.Dialog
 import android.os.Bundle
-import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.RadioButton
@@ -90,18 +89,15 @@ class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
 
             val stringRequest = object : StringRequest(
                 Method.POST, url,
-                { response ->
-                    Log.d("VOLLEY", "Response: $response")
-
+                { _ ->
                     ModeleUtilisateur.initialiser(parent.applicationContext)
 
                     Toast.makeText(parent, "Inscription réussie !", Toast.LENGTH_SHORT).show()
 
                     dismiss()
                 },
-                { error ->
-                    Log.e("VOLLEY", "Error: ${error.message}")
-                    Toast.makeText(parent, "Erreur d'inscription.", Toast.LENGTH_SHORT).show()
+                { _ ->
+                    Toast.makeText(parent, "Erreur d'inscription. Veuillez réessayer.", Toast.LENGTH_SHORT).show()
                 }
             ) {
                 override fun getParams(): MutableMap<String, String> = params

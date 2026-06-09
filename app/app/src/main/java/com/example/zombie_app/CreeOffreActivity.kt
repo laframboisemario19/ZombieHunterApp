@@ -83,7 +83,6 @@ class CreeOffreActivity : AppCompatActivity() {
 
     fun bitmapToString(bitmap: Bitmap): String {
         val outputStream = ByteArrayOutputStream()
-        // Compression en JPEG pour réduire la taille (100 = meilleure qualité)
         bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
         val byteArray = outputStream.toByteArray()
         return Base64.encodeToString(byteArray, Base64.DEFAULT)
@@ -143,8 +142,6 @@ class CreeOffreActivity : AppCompatActivity() {
                 val jsonRequest = JsonObjectRequest(
                     Request.Method.POST, url, jsonObject,
                     { response ->
-                        Log.d("VOLLEY_POST", "Response: $response")
-
                         try {
                             val id = response.optInt("id", -1)
                             if (id != -1) {

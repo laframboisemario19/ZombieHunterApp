@@ -11,7 +11,6 @@ import android.widget.SimpleAdapter
 import android.widget.TextView
 import androidx.annotation.NonNull
 import com.bumptech.glide.Glide
-import com.example.zombie_app.OffreActivity
 
 class OffreDialog(@NonNull val parent : MapActivity) : Dialog(parent) {
     lateinit var btnFermer : Button

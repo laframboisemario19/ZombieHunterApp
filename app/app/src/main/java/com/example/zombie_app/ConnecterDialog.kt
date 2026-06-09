@@ -3,7 +3,6 @@ package com.example.zombie_app
 import android.app.Dialog
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
@@ -42,21 +41,20 @@ class ConnecterDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
                 Request.Method.POST,
                 url,
                 jsonBody,
-                { response ->Log.d("VOLLEY", "Response: $response")
+                { response ->
                     val success = response.optBoolean("success", false)
                     if (success) {
                         val userData = response.optJSONObject("user")
                         ModeleUtilisateur.joueurId = userData.getInt("id")
                         val i = Intent(parent, MapActivity::class.java)
                         parent.startActivity(i)
-
                     } else {
-                        val message = response.optString("message", "Erreur d'authentification inconnue")
-
+                        val message = response.optString("message", "Identifiants incorrects.")
+                        Toast.makeText(parent, message, Toast.LENGTH_SHORT).show()
                     }
                 },
-                { error ->Log.e("VOLLEY", "Error: ${error.message}")
-
+                { _ ->
+                    Toast.makeText(parent, "Erreur réseau. Veuillez réessayer.", Toast.LENGTH_SHORT).show()
                 }
             )
 

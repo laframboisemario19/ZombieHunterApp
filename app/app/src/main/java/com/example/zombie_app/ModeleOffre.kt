@@ -54,7 +54,7 @@ object ModeleOffre : SujetOffre {
                 updateValeur(liste)
             },
             { error ->
-                error.printStackTrace()
+                Log.e("OFFRE_ERROR", "Erreur chargement des offres: ${error.message}")
             }
         )
         queue?.add(jsonArrayRequest)
@@ -82,9 +82,7 @@ object ModeleOffre : SujetOffre {
             Method.POST,
             url,
             putData,
-            Response.Listener { response ->
-                Log.d("PUT_SUCCESS", "Offre $id mise à jour avec succès : $response")
-
+            Response.Listener { _ ->
                 val offreAModifier = valeur?.listsOffres?.get(id)
                 if (offreAModifier != null) {
                     offreAModifier.accompli = true

@@ -1,6 +1,7 @@
 package com.example.zombie_app
 
 import android.content.Context
+import android.util.Log
 import com.android.volley.Request
 import com.android.volley.RequestQueue
 import com.android.volley.toolbox.JsonArrayRequest
@@ -65,9 +66,8 @@ object ModeleUtilisateur : SujetUtilisateur{
                 }
                 updateValeur(liste)
             },
-            {
-                    error ->
-                error.printStackTrace()
+            { error ->
+                Log.e("UTILISATEUR_ERROR", "Erreur chargement des utilisateurs: ${error.message}")
             }
         )
         queue?.add(jsonArrayRequest)

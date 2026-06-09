@@ -71,6 +71,7 @@ class ChasseurActivity : AppCompatActivity(), ObservateurUtilisateurs  {
 
     override fun onStop() {
         super.onStop()
+        ModeleUtilisateur.removeObsUtilisateur(this)
     }
 
     override fun changerListeUtilisateurs(nouvelleListe: ListeUtilisateur) {
@@ -87,11 +88,11 @@ class ChasseurActivity : AppCompatActivity(), ObservateurUtilisateurs  {
     }
 
     override fun changerUtilisateur(id: Int, nouvelleUtilisateur: Utilisateur) {
-        TODO("Not yet implemented")
+        changerListeUtilisateurs(ModeleUtilisateur.valeur ?: return)
     }
 
     override fun ajoutUtilisateur(nouvelleUtilisateur: Utilisateur) {
-        TODO("Not yet implemented")
+        changerListeUtilisateurs(ModeleUtilisateur.valeur ?: return)
     }
 
 }

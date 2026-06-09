@@ -83,8 +83,8 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
 
     inner class CallBackPhoto : ActivityResultCallback<ActivityResult> {
         override fun onActivityResult(result: ActivityResult) {
-            val extra = result.data!!.extras
-            val bitmap: Bitmap = extra!!.get("data") as Bitmap
+            if (result.resultCode != RESULT_OK) return
+            val bitmap: Bitmap = result.data?.extras?.get("data") as? Bitmap ?: return
             mImageView?.setImageBitmap(bitmap)
             bitmap.let {
                 clickedImageView?.setImageBitmap(it)
@@ -130,47 +130,6 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
         }
     }
 
-//    fun updateNbZombiesTues(nbZombiesTues: Int) {
-//        val url = "http://159.203.33.230/api_utilisateur.php"
-//
-//        val utilisateur = ModeleUtilisateur.valeur?.listsUtilisateur?.get(ModeleUtilisateur.joueurId)
-//
-//        if (utilisateur !is Chasseur) {
-//            Log.e("ZOMBIE_UPDATE", "Utilisateur non trouvé ou n'est pas un Chasseur (ID: $ModeleUtilisateur.joueurId). Mise à jour annulée.")
-//            return
-//        }
-//
-//        val nouveauTotalZombies = utilisateur.nb_zombie_tue + nbZombiesTues
-//
-//        val jsonBody = JSONObject().apply {
-//            put("score", true)
-//            put("id", ModeleUtilisateur.joueurId)
-//            put("nombre_zombie_tue", nouveauTotalZombies)
-//        }
-//
-//        val request = JsonObjectRequest(
-//            Request.Method.POST,
-//            url,
-//            jsonBody,
-//            { response ->Log.d("VOLLEY", "Response: $response")
-//                val success = response.optBoolean("success", false)
-//                if (success) {
-//                    val message = response.optString("message", "Succès !")
-//
-//                } else {
-//                    val message = response.optString("message", "Erreur d'authentification inconnue")
-//
-//                }
-//            },
-//            { error ->Log.e("VOLLEY", "Error: ${error.message}")
-//
-//            }
-//        )
-//
-//        ModeleUtilisateur.queue?.add(request)
-//
-//    }
-
     override fun onStart() {
         super.onStart()
         ModeleOffre.addObsOffre(this)
@@ -197,10 +156,10 @@ class OffreActivity : AppCompatActivity() , ObservateurOffres {
     }
 
     override fun changerOffre(id: Int, nouvelleOffre: Offre) {
-        TODO("Not yet implemented")
+        changerListeOffres(ModeleOffre.valeur ?: return)
     }
 
     override fun ajoutOffre(nouvelleOffre: Offre) {
-        TODO("Not yet implemented")
+        changerListeOffres(ModeleOffre.valeur ?: return)
     }
 }

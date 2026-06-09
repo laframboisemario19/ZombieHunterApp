@@ -1,0 +1,68 @@
+[
+  {
+    "id": 1,
+    "accompli": "f",
+    "date_creation": "2025-11-15 08:45:00",
+    "nombre_zombie": 3,
+    "description": "Groupe de zombies aperçus près du marché Jean-Talon. Neutralisation urgente requise avant l'ouverture des kiosques.",
+    "photo": "",
+    "recompense": "50 Z-Coins + 2 boîtes de conserves",
+    "latitude": 45.5312,
+    "longitude": -73.6143
+  },
+  {
+    "id": 2,
+    "accompli": "f",
+    "date_creation": "2025-11-15 10:12:00",
+    "nombre_zombie": 5,
+    "description": "Horde repérée sur les sentiers du Mont-Royal. Les randonneurs sont bloqués au sommet.",
+    "photo": "",
+    "recompense": "120 Z-Coins + équipement de survie",
+    "latitude": 45.5071,
+    "longitude": -73.5877
+  },
+  {
+    "id": 3,
+    "accompli": "f",
+    "date_creation": "2025-11-15 11:30:00",
+    "nombre_zombie": 2,
+    "description": "Deux zombies errant près du Vieux-Port. Zone touristique à sécuriser rapidement.",
+    "photo": "",
+    "recompense": "30 Z-Coins",
+    "latitude": 45.5048,
+    "longitude": -73.5534
+  },
+  {
+    "id": 4,
+    "accompli": "f",
+    "date_creation": "2025-11-15 13:00:00",
+    "nombre_zombie": 4,
+    "description": "La rue Saint-Denis est bloquée au niveau du Plateau. Commerces condamnés. Intervention requise.",
+    "photo": "",
+    "recompense": "80 Z-Coins + 5 rations alimentaires",
+    "latitude": 45.521,
+    "longitude": -73.5787
+  },
+  {
+    "id": 5,
+    "accompli": "t",
+    "date_creation": "2025-11-14 09:00:00",
+    "nombre_zombie": 1,
+    "description": "Zombie isolé sur le campus McGill. Neutralisé avec succès.",
+    "photo": "",
+    "recompense": "20 Z-Coins",
+    "latitude": 45.5048,
+    "longitude": -73.5779
+  },
+  {
+    "id": 6,
+    "accompli": "f",
+    "date_creation": "2025-11-15 14:45:00",
+    "nombre_zombie": 3,
+    "description": "Parc Lafontaine infesté. Les résidents du quartier demandent une intervention immédiate.",
+    "photo": "",
+    "recompense": "60 Z-Coins + 3 boîtes de conserves",
+    "latitude": 45.5268,
+    "longitude": -73.5688
+  }
+]

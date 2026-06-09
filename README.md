@@ -54,7 +54,6 @@ Chaque modèle gère sa propre file de requêtes Volley et notifie ses observate
 - Android Studio Hedgehog ou plus récent
 - Android SDK API 26+
 - Un appareil ou émulateur avec les Google Play Services (GPS)
-- Accès au backend PHP (voir section Configuration)
 
 ## Installation
 
@@ -65,9 +64,14 @@ cd ZombieHunterApp/app
 
 Ouvrir le dossier `app/` dans Android Studio, synchroniser Gradle, puis lancer sur un appareil ou émulateur.
 
-## Configuration
+## Compte de démonstration
 
-L'URL du backend est définie dans les modèles (`ModeleOffre`, `ModeleUtilisateur`, `ConnecterDialog`, `InscriptionDialog`, `CreeOffreActivity`). Remplacer l'adresse IP par votre propre serveur si vous souhaitez déployer votre propre instance.
+L'application fonctionne avec des données locales préconfigurées. Aucun serveur requis.
+
+| Champ | Valeur |
+|-------|--------|
+| Nom d'utilisateur | `demo` |
+| Mot de passe | `demo` |
 
 ---
 

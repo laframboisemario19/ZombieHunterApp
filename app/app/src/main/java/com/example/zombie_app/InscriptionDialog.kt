@@ -8,35 +8,25 @@ import android.widget.EditText
 import android.widget.RadioButton
 import android.widget.Toast
 import androidx.annotation.NonNull
-import com.android.volley.Request
-import com.android.volley.toolbox.JsonObjectRequest
-import com.android.volley.toolbox.StringRequest
-import com.android.volley.toolbox.Volley
-import org.json.JSONObject
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Calendar
 
-class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
-    lateinit var fermerBtn : Button
-    lateinit var inscriptionBtn : Button
-    lateinit var champUserName : EditText
-    lateinit var champMotDePasse : EditText
-    lateinit var champDateNaissance : EditText
-    lateinit var champPhrase : EditText
-    lateinit var chasseurRadio : RadioButton
-    lateinit var utilisateurRadio : RadioButton
+class InscriptionDialog(@NonNull val parent: MainActivity) : Dialog(parent) {
+    lateinit var fermerBtn: Button
+    lateinit var inscriptionBtn: Button
+    lateinit var champUserName: EditText
+    lateinit var champMotDePasse: EditText
+    lateinit var champDateNaissance: EditText
+    lateinit var champPhrase: EditText
+    lateinit var chasseurRadio: RadioButton
+    lateinit var utilisateurRadio: RadioButton
 
-    var dateNaissance : LocalDate? = null
-
-    var url = "http://159.203.33.230/api_utilisateur.php"
-    var date : LocalDateTime = LocalDateTime.now()
+    var dateNaissance: LocalDate? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContentView(R.layout.inscription_dialog)
 
         fermerBtn = findViewById(R.id.fermerBtn)
@@ -50,71 +40,57 @@ class InscriptionDialog(@NonNull val parent : MainActivity) : Dialog(parent) {
 
         champDateNaissance.setOnClickListener {
             val calendar = Calendar.getInstance()
-            val annee = calendar.get(Calendar.YEAR)
-            val mois = calendar.get(Calendar.MONTH)
-            val jour = calendar.get(Calendar.DAY_OF_MONTH)
-            val datePickerDialog = DatePickerDialog(
+            DatePickerDialog(
                 parent,
-                { _, year, monthOfYear, dayOfMonth ->
+                { _, year, month, day ->
                     val formatter = DateTimeFormatter.ofPattern("d/M/yyyy")
-                    dateNaissance = LocalDate.parse("$dayOfMonth/${monthOfYear + 1}/$year", formatter)
+                    dateNaissance = LocalDate.parse("$day/${month + 1}/$year", formatter)
                     champDateNaissance.setText(dateNaissance.toString())
                 },
-                annee, mois, jour
-            )
-
-            datePickerDialog.show()
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+            ).show()
         }
 
+        inscriptionBtn.setOnClickListener {
+            val nouvelId = (ModeleUtilisateur.valeur?.listsUtilisateur?.keys?.maxOrNull() ?: 0) + 1
+            val position = MarkerPosition(45.5017, -73.5673)
+            val now = LocalDateTime.now().toString()
 
-        inscriptionBtn.setOnClickListener{
-            var chasseur = "false"
-            if (chasseurRadio.isChecked) {
-                chasseur = "true"
+            val utilisateur: Utilisateur = if (chasseurRadio.isChecked) {
+                Chasseur(
+                    id = nouvelId,
+                    position = position,
+                    nomUsager = champUserName.text.toString(),
+                    motDePasse = champMotDePasse.text.toString(),
+                    photo = "",
+                    dateCreationCompte = now,
+                    dateNaissance = dateNaissance?.toString() ?: "",
+                    phrasePerso = champPhrase.text.toString(),
+                    nb_pas = 0,
+                    nb_zombie_tue = 0,
+                    cote = 0.0
+                )
+            } else {
+                Demandeur(
+                    id = nouvelId,
+                    position = position,
+                    nomUsager = champUserName.text.toString(),
+                    motDePasse = champMotDePasse.text.toString(),
+                    photo = "",
+                    dateCreationCompte = now,
+                    dateNaissance = dateNaissance?.toString() ?: "",
+                    phrasePerso = champPhrase.text.toString()
+                )
             }
 
-
-            val queue = Volley.newRequestQueue(parent)
-
-            val params = HashMap<String, String>().apply {
-                put("phrase_perso", champPhrase.text.toString())
-                put("longitude", "-73.5673")
-                put("latitude", "45.5017")
-                put("date_naissance", dateNaissance.toString())
-                put("nom_utilisateur", champUserName.text.toString())
-                put("mot_de_passe", champMotDePasse.text.toString())
-                put("est_chasseur", chasseur)
-                put("photo", "")
-            }
-
-            val stringRequest = object : StringRequest(
-                Method.POST, url,
-                { _ ->
-                    ModeleUtilisateur.initialiser(parent.applicationContext)
-
-                    Toast.makeText(parent, "Inscription réussie !", Toast.LENGTH_SHORT).show()
-
-                    dismiss()
-                },
-                { _ ->
-                    Toast.makeText(parent, "Erreur d'inscription. Veuillez réessayer.", Toast.LENGTH_SHORT).show()
-                }
-            ) {
-                override fun getParams(): MutableMap<String, String> = params
-            }
-
-
-            queue.add(stringRequest)
-
-            ModeleUtilisateur.initialiser(parent.applicationContext)
-
+            ModeleUtilisateur.valeur?.listsUtilisateur?.put(nouvelId, utilisateur)
+            ModeleUtilisateur.valeur?.let { ModeleUtilisateur.updateValeur(it) }
+            Toast.makeText(parent, "Inscription réussie !", Toast.LENGTH_SHORT).show()
             dismiss()
         }
 
-        fermerBtn.setOnClickListener{
-
-            dismiss()
-        }
+        fermerBtn.setOnClickListener { dismiss() }
     }
-
 }

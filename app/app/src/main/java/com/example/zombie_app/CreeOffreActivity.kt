@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Base64
-import android.util.Log
 import android.view.View
 import android.widget.*
 import androidx.activity.enableEdgeToEdge
@@ -16,9 +15,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.android.volley.Request
-import com.android.volley.toolbox.JsonObjectRequest
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.time.LocalDateTime
 
@@ -35,7 +31,6 @@ class CreeOffreActivity : AppCompatActivity() {
     var listeNbrZombie = ArrayList<String>()
     var lanceur: ActivityResultLauncher<Intent>? = null
 
-    var url = "http://159.203.33.230/api.php"
     var nbrZombieChoisi: String = "0"
     var date: LocalDateTime = LocalDateTime.now()
 
@@ -119,59 +114,22 @@ class CreeOffreActivity : AppCompatActivity() {
                     return
                 }
 
-                val photoBase64 = photoBitmap?.let { bitmapToString(it) } ?: "null"
-
+                val photoBase64 = photoBitmap?.let { bitmapToString(it) } ?: ""
                 val position = ModeleOffre.markerTemp
+                val nouvelId = (ModeleOffre.valeur?.listsOffres?.keys?.maxOrNull() ?: 0) + 1
 
-                val queue = ModeleOffre.queue ?: run {
-                    Toast.makeText(this@CreeOffreActivity, "Erreur : La file d'attente réseau n'est pas initialisée.", Toast.LENGTH_LONG).show()
-                    return
-                }
-
-                val jsonObject = JSONObject().apply {
-                    put("date_creation", date)
-                    put("description", champDescription.text.toString())
-                    put("longitude", position.longitude)
-                    put("latitude", position.lattitude)
-                    put("recompense", champRecompense.text.toString())
-                    put("nombre_zombie", nbrZombieChoisi.toInt())
-                    put("accompli", "f")
-                    put("photo", if (photoBase64 == "null") JSONObject.NULL else photoBase64) // Envoyer null si pas de photo
-                }
-
-                val jsonRequest = JsonObjectRequest(
-                    Request.Method.POST, url, jsonObject,
-                    { response ->
-                        try {
-                            val id = response.optInt("id", -1)
-                            if (id != -1) {
-                                val nouvelleOffre = Offre(
-                                    id = id,
-                                    accompli = false,
-                                    date = date.toString(),
-                                    nbZombies = nbrZombieChoisi.toInt(),
-                                    description = champDescription.text.toString(),
-                                    photo = response.optString("photo", photoBase64),
-                                    recompense = champRecompense.text.toString(),
-                                    position = position
-                                )
-
-                                ModeleOffre.ajouterOffre(nouvelleOffre)
-                                Toast.makeText(this@CreeOffreActivity, "Offre créée avec succès!", Toast.LENGTH_SHORT).show()
-                            }
-                        } catch (e: Exception) {
-                            Log.e("MODEL_UPDATE", "Erreur lors de la mise à jour locale de l'offre: ${e.message}")
-                        }
-
-                        this@CreeOffreActivity.finish()
-                    },
-                    { error ->
-                        Log.e("VOLLEY_POST", "Error: ${error.message}", error)
-                        Toast.makeText(this@CreeOffreActivity, "Erreur lors de la création de l'offre.", Toast.LENGTH_LONG).show()
-                    }
-                )
-
-                queue.add(jsonRequest)
+                ModeleOffre.ajouterOffre(Offre(
+                    id = nouvelId,
+                    accompli = false,
+                    date = date.toString(),
+                    nbZombies = nbrZombieChoisi.toInt(),
+                    description = champDescription.text.toString(),
+                    photo = photoBase64,
+                    recompense = champRecompense.text.toString(),
+                    position = position
+                ))
+                Toast.makeText(this@CreeOffreActivity, "Offre créée avec succès!", Toast.LENGTH_SHORT).show()
+                finish()
 
             }
             else if (v == btnPrendrePhoto) {
